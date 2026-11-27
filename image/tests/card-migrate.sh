@@ -5,7 +5,7 @@ set -uo pipefail
 M=/src/image/purser-card-migrate
 cd /t || exit 1; rm -rf old old2 new newdir plain ./*.img out.txt
 # a container has no udev: loop devices the host made after it started have no node here
-for i in $(seq 0 127); do [ -e /dev/loop$i ] || mknod /dev/loop$i b 7 $i 2>/dev/null || true; done
+for i in $(seq 0 127); do [ -e "/dev/loop$i" ] || mknod "/dev/loop$i" b 7 "$i" 2>/dev/null || true; done
 mk() {   # mk <dir> <img>
   truncate -s 64M "$2"; echo 'start=2048, type=83' | sfdisk -q "$2"
   mkfs.ext4 -q -F -E offset=1048576 -d "$1" "$2" 60M
