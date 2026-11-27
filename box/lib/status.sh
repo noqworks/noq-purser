@@ -69,6 +69,8 @@ tick() {
   if ! code_is_set && [ "$(kv_get "$ST_SETUP" state)" = "done" ] && due_once code_missing $(( 7 * 86400 )); then
     notify code_missing default N_CODE_MISSING
   fi
+  # three months without a restore drill: a notification and the page, never the light
+  [ "$c" = ok ] && drill_reminder
   disk_left_open
   led_update
 }
@@ -135,6 +137,11 @@ cmd_status() {
   fi
   pending=$(cat "$ST_PENDING_ACK" 2>/dev/null || true)
   [ -n "$pending" ] && say "$(msg S_PENDING_ACK "$pending")"
+  at=$(kv_get "$ST_DRILL" at); id=$(kv_get "$ST_DRILL" id)
+  if [[ $at =~ ^[0-9]+$ ]] && valid_id "$id"; then say "$(msg S_DRILL "$(date -d "@$at" +%F)" "$id" "$(ago "$at")")"
+  else say "$(msg S_DRILL_NONE)"; fi
+  v=$(drill_age_days || true)
+  if [[ $v =~ ^[0-9]+$ ]] && [ "$v" -ge "$DRILL_MAX_DAYS" ]; then say "$(msg S_DRILL_DUE "$DRILL_MAX_DAYS")"; fi
   used=$(kv_get "$ST_DISK_USAGE" used); total=$(kv_get "$ST_DISK_USAGE" total); at=$(kv_get "$ST_DISK_USAGE" at)
   if [[ $total =~ ^[0-9]+$ ]] && [ "$total" -gt 0 ]; then
     say "$(msg S_DISK "$(human_gb "$used")" "$(human_gb "$total")" "$(( used * 100 / total ))" "$(date -d "@$at" +%F)")"

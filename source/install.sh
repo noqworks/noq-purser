@@ -34,7 +34,7 @@ if [ $UNINSTALL = 1 ]; then
   rm -rf /etc/systemd/system/purser-sshd.service.d
   systemctl daemon-reload
   step "removing programs"
-  rm -f "$PREFIX"/sbin/purser-source "$PREFIX"/sbin/purser-gate "$PREFIX"/sbin/purser-admit "$PREFIX"/sbin/purser-pair "$PREFIX"/sbin/purser; rm -rf "$SHARE"
+  rm -f "$PREFIX"/sbin/purser-source "$PREFIX"/sbin/purser-gate "$PREFIX"/sbin/purser-admit "$PREFIX"/sbin/purser-pair "$PREFIX"/sbin/purser-restore "$PREFIX"/sbin/purser; rm -rf "$SHARE"
   if [ -d /etc/purser ]; then
     keep=/etc/purser.removed-$(date -u +%Y%m%dT%H%M%SZ)
     mv /etc/purser "$keep"; echo "configuration moved to $keep"
@@ -99,7 +99,7 @@ usermod -p '*' "$GATE_USER"
 step "programs"
 install -d -m 0755 "$PREFIX/sbin" "$SHARE"
 # install(1) replaces an existing symlink instead of writing through it
-install -m 0755 "$HERE/purser-source" "$HERE/purser-admit" "$HERE/purser-pair" "$PREFIX/sbin/"
+install -m 0755 "$HERE/purser-source" "$HERE/purser-admit" "$HERE/purser-pair" "$HERE/purser-restore" "$PREFIX/sbin/"
 install -m 0755 "$HERE/purser" "$PREFIX/sbin/purser"
 sed "s|^RRSYNC=.*|RRSYNC=\${RRSYNC:-$RRSYNC}|" "$HERE/purser-gate" > "$PREFIX/sbin/purser-gate.new"
 chmod 0755 "$PREFIX/sbin/purser-gate.new"; mv -f "$PREFIX/sbin/purser-gate.new" "$PREFIX/sbin/purser-gate"
@@ -107,7 +107,7 @@ chmod 0755 "$PREFIX/sbin/purser-gate.new"; mv -f "$PREFIX/sbin/purser-gate.new" 
 if [ "$HERE" != "$SHARE" ]; then
   install -m 0644 "$HERE/sshd_config.in" "$HERE/source.conf.example" "$SHARE/"
   cp -r "$HERE/examples" "$SHARE/"
-  install -m 0755 "$HERE/install.sh" "$HERE/purser-source" "$HERE/purser-gate" "$HERE/purser-admit" "$HERE/purser-pair" "$HERE/purser" "$SHARE/"
+  install -m 0755 "$HERE/install.sh" "$HERE/purser-source" "$HERE/purser-gate" "$HERE/purser-admit" "$HERE/purser-pair" "$HERE/purser-restore" "$HERE/purser" "$SHARE/"
   install -d "$SHARE/systemd"; install -m 0644 "$HERE"/systemd/* "$SHARE/systemd/"
 fi
 [ -n "${PURSER_VERSION:-}" ] && printf '%s\n' "$PURSER_VERSION" > "$SHARE/version"

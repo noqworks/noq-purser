@@ -2,7 +2,7 @@
 # NOQ Purser: box core. Bash and distribution packages only.
 #
 # Nightly and internal:  run [--first-fill] | tick | boot | firstboot | apply-config
-# At the box (code):     clear <id> | pin <id> | disk-on | first-fill | selftest | new-code | shell | setup
+# At the box (code):     clear <id> | pin <id> | good <id> | ungood <id> | disk-on | first-fill | selftest | new-code | shell | setup
 # Without a code:        status | disk-off | notify-test | setup-code (only if none set) | reset-code (always notified)
 # Page and switch:       pair <token> | check-code (code on stdin) | selftest-nocode | disk-on-nocode | notify-maint on|off|still-on | light <state>
 set -euo pipefail
@@ -72,6 +72,8 @@ case ${1:-} in
   status) cmd_status ;;
   clear) cmd_clear "${2:-}" ;;
   pin) cmd_pin "${2:-}" ;;
+  good) cmd_good "${2:-}" ;;
+  ungood) cmd_ungood "${2:-}" ;;
   disk-on) cmd_disk_on ;;
   disk-off) cmd_disk_off ;;
   first-fill) cmd_first_fill ;;

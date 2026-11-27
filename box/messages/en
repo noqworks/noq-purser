@@ -188,3 +188,23 @@ N_DISK_PREPARE_FAILED|The box could not prepare its disk: %s. Check that exactly
 N_CLOCK_SET|The battery clock was set from the phone: %s.
 ST_RTC|battery clock set and running
 ST_RTC_NONE|INFO  no battery clock (network time only)
+# --- 1.2: verified good, restore drill ---
+N_DRILL_OK|Restore drill passed for generation %s (%s); it is marked verified good and kept.
+N_DRILL_OLD|The last restore drill was %s days ago. Do one: docs/restore.md, "purser restore --test".
+N_DRILL_NEVER|No restore drill yet, %s days after the first generation. Do one: docs/restore.md, "purser restore --test".
+N_GOOD_HAND|Generation %s was marked good by hand at the box (no drill).
+N_GOOD_REMOVED|The verified-good mark of %s was removed at the box; the generation follows the normal calendar again.
+S_DRILL|Last restore drill: %s, generation %s (%s ago)
+S_DRILL_NONE|Last restore drill: none recorded
+S_DRILL_DUE|Restore drill due: more than %s days
+W_GOOD_HAND|This marks %s as good BY HAND. It is a note: no drill proved that it restores. It keeps nothing (use "pin" for that) and does not count as a restore drill.
+P_GOOD_CONFIRM|Type the generation id to mark it: 
+I_GOOD_HAND|%s is marked good by hand (no drill).
+I_GOOD_DRILLED|%s is already verified good by a restore drill; nothing to do.
+E_GOOD_SUSPECT|%s is suspect and not cleared; it cannot be marked good. Look at it first ("clear").
+E_NOT_GOOD|%s has no verified-good mark.
+W_UNGOOD|This removes the verified-good mark of %s (%s). Nothing is deleted; the generation follows the normal calendar again.
+P_UNGOOD_CONFIRM|Type the generation id to remove the mark: 
+I_UNGOOD|The mark of %s is removed.
+T_DRILL|restore drill
+T_HAND|by hand

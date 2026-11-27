@@ -7,6 +7,7 @@
 #   tests/run.sh --make-fixture <original core> <out dir>   rebuild the compatibility fixture
 #   tests/run.sh --server-install     server install on Debian 13, Ubuntu 24.04, Ubuntu 26.04
 #   tests/run.sh --image-tools        flash.sh and purser-card-migrate (image/tests)
+#   tests/run.sh --restore            purser restore --test against real PostgreSQL, pgBackRest, borg, restic, LUKS
 #   PURSER_TEST_BASE=debian:bookworm tests/run.sh   the same suites on the box image's Debian
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -18,6 +19,7 @@ command -v docker >/dev/null || { echo "docker is required" >&2; exit 2; }
 
 if [ "${1:-}" = --server-install ]; then shift; exec bash "$REPO/tests/install/server-install.sh" "$@"; fi
 if [ "${1:-}" = --image-tools ]; then exec bash "$REPO/image/tests/run.sh"; fi
+if [ "${1:-}" = --restore ]; then exec bash "$REPO/tests/restore/run.sh"; fi
 
 # Loop devices are global to the host kernel: lab runs and the image build take turns.
 exec 8>"${PURSER_LOOP_LOCK:-/tmp/noq-purser-loop.lock}"

@@ -93,8 +93,19 @@ image/purser-card-migrate --from /dev/sdX --to /dev/sdY
 
 `purser-card-migrate` writes a new `.img.sha256` after changing the image, so `flash.sh` checks
 the file it writes. An embedded `setup.conf` in the new image is kept: its keys (e.g. a fixed
-address) override the moved `purser.conf` at first boot; the old card's own network settings live
-in its operating system and are not moved.
+address) override the moved `purser.conf` at first boot. A fixed address given at setup lives in
+`purser.conf` (`NET_ADDRESS`) and is applied again; network settings made by hand in the old card's
+operating system are not moved.
+
+What moves: `purser.conf` (with a fixed address, if you gave one), the box id, the disk key, the LUKS header
+backup, the notification address, the box's SSH key and the gate's host key, the page's certificate, the
+maintenance SSH keys, the time zone and `/var/lib/purser`. On first boot the new card applies the fixed address
+again.
+
+On a Mac: `purser-card-migrate` needs Linux (the cards hold ext4). Use a Linux VM (e.g. UTM with the QEMU backend,
+Debian) with its network switched off and an external USB card reader passed to it; the built-in SD slot cannot be
+passed to a VM. Unpack and migrate in `/dev/shm` (memory) so the disk key never lands on the VM's disk, then
+power the VM off. `flash.sh` itself also runs on macOS.
 
 The old card is mounted read-only and stays unchanged. On first boot the box finds the moved
 configuration and the disk by its LUKS UUID, adopts it and continues with the nightly job. A card

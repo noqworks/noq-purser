@@ -71,7 +71,7 @@ disk_open() {
   mountpoint -q "$MNT" || mount -o noatime "$MAPPER_DIR/$MAP" "$MNT"
   install -d -m 0755 "$GEN_DIR" "$AUDIT"
   disk_mark_usb
-  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin" "$AUDIT/ozet"
+  audit_dirs
   disk_usage_record
 }
 
@@ -99,11 +99,11 @@ disk_usage_record() {
 # written while it is open (after publish and retention, and after pin / clear at the box). The
 # transfer history is not this list: it skips the first generation and keeps ids that retention
 # already removed. A line: "<id> <gunluk|uzun> <bytes read back> key=value ...", the keys from the
-# audit record (meta, verdict, reason codes), the box's marks (temiz, pin) and the summary (ozet/).
+# audit record (meta, verdict, reason codes), the box's marks (temiz, pin, iyi) and the summary (ozet/).
 generations_record() {
-  local d id kind b t monthly
+  local d id kind b t monthly kept
   summary_backfill || true
-  monthly=$(monthly_picks)
+  monthly=$(monthly_picks); kept=$(drilled_keep)
   t=$(mktemp "$ST_GENERATIONS.XXXXXX")
   for d in "$GEN_DIR"/gen-* "$GEN_DIR"/uzun-*; do
     [ -d "$d" ] || continue
@@ -112,19 +112,27 @@ generations_record() {
     id=${id#*-}
     valid_id "$id" || continue
     b=$(kv_get "$AUDIT/meta/$id" "$META_BYTES"); b=$(LC_ALL=C printf %.0f "${b:-0}" 2>/dev/null) || b=0   # awk sums may be 7.05e+11
-    printf '%s %s %s%s\n' "$id" "$kind" "${b:-0}" "$(generation_fields "$id" "$kind" "$monthly")"
+    printf '%s %s %s%s\n' "$id" "$kind" "${b:-0}" "$(generation_fields "$id" "$kind" "$monthly" "$kept")"
   done | sort > "$t"
   chmod 0644 "$t"; mv -f "$t" "$ST_GENERATIONS"
+  drill_sync
 }
 
-generation_fields() {   # generation_fields <id> <kind> <monthly picks> -> " key=value ..." (one line)
-  local id=$1 m=$AUDIT/meta/$1 verdict=tamam v
+generation_fields() {   # generation_fields <id> <kind> <monthly picks> <drilled and kept> -> " key=value ..." (one line)
+  local id=$1 m=$AUDIT/meta/$1 verdict=tamam v g how at res
   grep -q "^$META_WARN=." "$m" 2>/dev/null && verdict=uyari
   grep -q "^$META_SUSPECT=." "$m" 2>/dev/null && verdict=supheli
   printf ' hukum=%s' "$verdict"
   [ -e "$AUDIT/temiz/$id" ] && printf ' temiz=1'
   [ -e "$AUDIT/pin/$id" ] && printf ' pin=1'
   if [ "$2" = uzun ] && grep -qx "uzun-$id" <<< "$3"; then printf ' aylik=1'; fi
+  # verified good (good_read checked every value against its form)
+  if g=$(good_read "$id"); then
+    read -r how at res <<< "$g"
+    printf ' iyi=%s iyi_at=%s' "$how" "$at"
+    [ "$res" = - ] || printf ' iyi_kaynak=%s' "$res"
+    if grep -qx "$id" <<< "${4:-}"; then printf ' iyi_sabit=1'; fi
+  fi
   v=$(kv_get "$m" "$META_FILES"); [[ $v =~ ^[0-9]+$ ]] && printf ' geri=%s' "$v"
   v=$(kv_get "$m" "$META_SECONDS"); [[ $v =~ ^[0-9]+$ ]] && printf ' sure=%s' "$v"
   # reason codes ("code/arg/arg") and the summary; one token each, in a fixed alphabet

@@ -80,12 +80,83 @@ long_cut() {   # long_cut <id>
 
 pinned() { find "$AUDIT/pin" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' 2>/dev/null | grep -E "$ID_RE" || true; }
 
+# "Verified good" (denetim/iyi/<id>). Earned by a restore drill: "purser restore --test" writes it
+# on the restore machine (yol=tatbikat) once every source of the generation came back. By hand,
+# "good <id>" at the box writes yol=elle: a note, shown apart, that keeps nothing and does not
+# count as a drill. The file may come from another machine, so it is read against a fixed form;
+# anything else is ignored, and so is a mark on a generation whose suspicion was not cleared.
+# A mark only ever keeps: it deletes nothing, clears nothing and silences no signal. The server
+# has no way to write one (the gate has no such verb; generations land under nesil/, not here).
+good_read() {   # good_read <id> -> "<tatbikat|elle> <epoch> <results|->"; 1 when there is no valid mark
+  local id=$1 f how at res
+  valid_id "$id" || return 1
+  f=$GOOD/$id
+  [ -f "$f" ] && [ ! -L "$f" ] && [ "$(stat -c %s "$f" 2>/dev/null || echo 9999)" -le 2048 ] || return 1
+  if [ -e "$AUDIT/supheli/$id" ] && [ ! -e "$AUDIT/temiz/$id" ]; then return 1; fi
+  how=$(kv_get "$f" yol); at=$(kv_get "$f" at); res=$(kv_get "$f" kaynaklar)
+  [[ $how =~ ^(tatbikat|elle)$ ]] && [[ $at =~ ^[0-9]{1,12}$ ]] || return 1
+  [[ $res =~ ^[A-Za-z0-9._+-]{1,64}:[a-z_]{1,20}(,[A-Za-z0-9._+-]{1,64}:[a-z_]{1,20}){0,15}$ ]] || res=-
+  # a drill mark names what came back; one without results is not a drill
+  [ "$how" = elle ] || [ "$res" != - ] || return 1
+  printf '%s %s %s\n' "$how" "$at" "$res"
+}
+
+# Generations with a valid drill mark, oldest first (by the drill's time, then id).
+drilled() {
+  local id g
+  while read -r id; do
+    [ -d "$GEN_DIR/gen-$id" ] || [ -d "$GEN_DIR/uzun-$id" ] || continue
+    g=$(good_read "$id") || continue
+    [ "${g%% *}" = tatbikat ] && printf '%s %s\n' "$(cut -d' ' -f2 <<< "$g")" "$id"
+  done < <(find "$GOOD" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' 2>/dev/null | grep -E "$ID_RE" | LC_ALL=C sort)
+  return 0
+}
+# The newest DRILL_KEEP drilled generations are kept whatever the calendar does: a proven way back.
+# Older drilled ones return to the normal calendar (their mark stays as history while they exist).
+drilled_keep() { drilled | LC_ALL=C sort -n -k1,1 -k2,2 | tail -n "$DRILL_KEEP" | cut -d' ' -f2; }
+
 retention_keep() {
+  local d x; d=$(drilled_keep)
   { generations 'gen-*' | tail -n "$KEEP_DAILY"
     generations 'uzun-*' | tail -n "$KEEP_WEEKLY"
     monthly_picks | tail -n "$KEEP_MONTHLY"
     pinned | sed 's/^/gen-/'; pinned | sed 's/^/uzun-/'
+    [ -z "$d" ] || while read -r x; do printf 'gen-%s\nuzun-%s\n' "$x" "$x"; done <<< "$d"
     generations 'gen-*' | tail -1; } | LC_ALL=C sort -u
+}
+
+# While the disk is open: the newest drill and the first generation go to the SD card, for the
+# three-month reminder (the hourly tick runs with the disk locked). A drill not seen before is
+# reported once. The reminder never touches the light.
+drill_sync() {
+  local newest at id first
+  newest=$(drilled | LC_ALL=C sort -n -k1,1 -k2,2 | tail -1)
+  at=${newest%% *}; id=${newest#* }
+  first=$(find "$AUDIT/meta" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' 2>/dev/null | grep -E "$ID_RE" | LC_ALL=C sort | head -1)
+  { if [ -n "$newest" ]; then printf 'id=%s\nat=%s\n' "$id" "$at"; fi
+    if [ -n "$first" ]; then printf 'ilk=%s\n' "$(id_epoch "$first")"; fi; } > "$ST_DRILL.new" 2>/dev/null || return 0
+  chmod 0644 "$ST_DRILL.new"; mv -f "$ST_DRILL.new" "$ST_DRILL"
+  if [ -n "$newest" ] && [ "$at $id" != "$(cat "$ST_DRILL.sent" 2>/dev/null)" ]; then
+    echo "$at $id" > "$ST_DRILL.sent"
+    notify drill_ok default N_DRILL_OK "$id" "$(date -d "@$at" +%F)"
+  fi
+  return 0
+}
+
+# Days since the newest drill, or since the first generation when there was none. 1: unknown.
+drill_age_days() {
+  local ref
+  ref=$(kv_get "$ST_DRILL" at); [ -n "$ref" ] || ref=$(kv_get "$ST_DRILL" ilk)
+  [[ $ref =~ ^[0-9]+$ ]] || return 1
+  echo $(( ( $(now) - ref ) / 86400 ))
+}
+drill_reminder() {   # hourly; a notification at most every 30 days, and the page shows it. No light.
+  local d
+  d=$(drill_age_days) || return 0
+  [ "$d" -ge "$DRILL_MAX_DAYS" ] || return 0
+  due_once drill_old $(( 30 * 86400 )) || return 0
+  if [ -n "$(kv_get "$ST_DRILL" at)" ]; then notify drill_old default N_DRILL_OLD "$d"
+  else notify drill_old default N_DRILL_NEVER "$d"; fi
 }
 
 retention_apply() {
@@ -104,7 +175,7 @@ disk_make_room() {   # returns 0 when there is room for a new generation
   local g keep
   [ "$(disk_free_pct)" -ge "$DISK_MIN_FREE_PCT" ] && return 0
   deletion_paused && return 1
-  keep=$( { pinned | sed 's/^/gen-/'; generations 'gen-*' | tail -1; } | LC_ALL=C sort -u)
+  keep=$( { pinned | sed 's/^/gen-/'; drilled_keep | sed 's/^/gen-/'; generations 'gen-*' | tail -1; } | LC_ALL=C sort -u)
   for g in $(generations 'gen-*'); do
     [ "$(disk_free_pct)" -ge "$DISK_MIN_FREE_PCT" ] && return 0
     grep -qx "$g" <<< "$keep" && continue

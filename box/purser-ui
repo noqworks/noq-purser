@@ -128,6 +128,8 @@ ENUMS = {"hukum": ("verdict", {"tamam": "ok", "uyari": "warning", "supheli": "su
          "sunucu": ("server_check", {"yes": "yes", "no": "no", "unknown": "unknown"}),
          "kaynak": ("summary", {"gece": "night", "sonradan": "later"})}
 FLAGS = {"temiz": "cleared", "pin": "pinned", "aylik": "monthly"}
+GOOD_HOW = {"tatbikat": "drill", "elle": "hand"}
+GOOD_RES_RE = re.compile(r"^([A-Za-z0-9._+-]{1,64}):([a-z_]{1,20})$")
 
 
 def acks():
@@ -167,10 +169,23 @@ def generations():
                 lst = r["warn" if k == "uyari" else "suspect"]
                 if v not in lst and len(lst) < 20:
                     lst.append(v)
+            elif k == "iyi" and v in GOOD_HOW:
+                r.setdefault("good", {})["how"] = GOOD_HOW[v]
+            elif k == "iyi_at" and NUM_RE.match(v):
+                r.setdefault("good", {})["at"] = int(v)
+            elif k == "iyi_sabit" and v == "1":
+                r.setdefault("good", {})["kept"] = True
+            elif k == "iyi_kaynak":
+                res = [GOOD_RES_RE.match(x) for x in v.split(",")[:16]]
+                if all(res):
+                    r.setdefault("good", {})["sources"] = [{"name": m.group(1), "result": m.group(2)} for m in res]
             elif k == "bayat":
                 m = STALE_RE.match(v)
                 if m and len(r["stale"]) < 20:
                     r["stale"].append({"name": m.group(1), "h": int(m.group(2))})
+    for r in rows.values():                     # a mark without its kind is not shown
+        if "good" in r and "how" not in r["good"]:
+            del r["good"]
     sent, pending = acks()
     first = min(sent) if sent else None
     for i, r in rows.items():
@@ -181,6 +196,23 @@ def generations():
         elif first and i >= first:              # published after acks were first recorded, never taken
             r["ack"] = {"state": "missing"}
     return [rows[k] for k in sorted(rows)][-200:]
+
+
+def drill(c):
+    """The newest restore drill (state file "tatbikat", written while the disk is open) and the reminder:
+    due once DRILL_MAX_DAYS passed since it, or since the first generation when there was none."""
+    d = kv(os.path.join(STATE, "tatbikat"))
+    at = int(d["at"]) if NUM_RE.match(d.get("at", "")) else None
+    first = int(d["ilk"]) if NUM_RE.match(d.get("ilk", "")) else None
+    gid = d.get("id") if ID_RE.match(d.get("id", "")) else None
+    try:
+        max_days = int(c.get("DRILL_MAX_DAYS", "90") or 90)
+    except ValueError:
+        max_days = 90
+    ref = at if at and gid else first
+    days = max(0, int((time.time() - ref) // 86400)) if ref else None
+    return {"at": at if gid else None, "id": gid, "days": days, "max_days": max_days,
+            "due": days is not None and days >= max_days, "never": not (at and gid)}
 
 
 def disk_usage(c):
@@ -297,7 +329,7 @@ def status():
         "code_set": bool(kv(os.path.join(STATE, "code.hash")).get("hash")),
         "code_locked_s": max(0, until - int(time.time())),
         "usage": disk_usage(c),
-        "generations": generations(), "uptime_s": up,
+        "generations": generations(), "uptime_s": up, "drill": drill(c),
     }
     s["transfer"] = transfer(light[0], s["usage"])
     s.update(hardware())

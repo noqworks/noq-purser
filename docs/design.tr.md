@@ -199,6 +199,17 @@ tam yedek × (haftalık + aylık kopya sayısı)
 + borg/restic depoları × 1,5
 ```
 
+### Doğrulanmış iyi ve tatbikat sınıfı (1.2)
+
+`denetim/iyi/<kimlik>` bir nesli "doğrulanmış iyi" olarak işaretler. `purser restore --test` bunu geri yükleme
+makinesinde, neslin her kaynağı kendi aracıyla geri geldikten sonra yazar (`yol=tatbikat`); kutunun başında
+`good <kimlik>` elle işaret yazar (`yol=elle`). Kutu dosyayı sabit bir biçime karşı okur (tür, bir sayı, `ad:sonuç`
+çiftleri); başka her şeyi, bağı ve şüphesi kaldırılmamış nesildeki işareti yok sayar. Tatbikatlı en yeni
+`DRILL_KEEP` (2) nesil takvimin üstüne korunur, disk dolduğunda da; daha eskileri takvime döner. Elle işaret hiçbir
+şeyi korumaz. İşaret hiçbir zaman silmez, şüpheyi kaldırmaz, sinyali susturmaz; sunucunun onu yazacak bir fiili
+yoktur, gönderdiği `nesil/` altına düşer. En yeni tatbikattan (hiç yoksa ilk nesilden) 90 gün sonra kutu en çok
+ayda bir hatırlatır, `status`'ta ve sayfada da yazar; ışık bunun için değişmez.
+
 ## Saat
 
 Kartta pilli saat yok. Saat ağdan gelir (chrony; `NTP_SERVERS`, ör. yönlendirici, ve

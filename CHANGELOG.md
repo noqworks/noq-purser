@@ -1,16 +1,49 @@
 # Changelog / Değişiklikler
 
-## Unreleased / Yayımlanmadı
+## 1.2.0 — 2026-11-27 (built, not yet verified on a box / üretildi, henüz bir kutuda doğrulanmadı)
 
 ### English
 
+- **"Verified good", earned by a restore drill.** `purser restore --test <id>` (server package, run on any other
+  Linux machine with the box's disk attached) checks the generation against the box's list and brings every
+  source back with its own tool, in scratch space and without network: pgBackRest restore (`--type=immediate`;
+  weekly/monthly copies `--type=none`), optionally PostgreSQL started on it (socket only) with `SELECT 1` and a query
+  of your own; the newest borg archive read in full (`extract --dry-run`) or one path extracted; restic `check` and
+  restore; plain directories by the list. When every source came back it writes `denetim/iyi/<id>` on the disk
+  (`yol=tatbikat`, time, per-source results). The box reads it in its next window, shows "verified good (drill
+  <date>)", reports it once (`note drill_ok`) and **keeps the newest two drilled generations** whatever the
+  calendar does (`DRILL_KEEP=2`, also when the disk is full). A generation with an uncleared suspicion is drilled
+  but never marked, and the box ignores a mark on it. A mark only keeps: it deletes nothing, clears no suspicion and
+  silences no signal. The server cannot place one (the gate has no such verb; its data lands under `nesil/`).
+- **By hand: `good <id>` / `ungood <id>`** at the serial console (operation code, the id typed back). The hand
+  mark (`yol=elle`) is a note shown apart ("by hand, no drill", dashed badge): it keeps nothing and is no drill.
+  `ungood` removes either mark; nothing is deleted at that moment.
+- **`purser restore`**: `--list` (generations with verdict, suspicion, pins and marks, and the rule for choosing a
+  return point), `--copy <id> --source <name> --to <dir>`. The disk is opened read-only; only writing the mark
+  reopens it read-write (`--no-mark` never does).
+- **Three-month drill reminder** (MIMARI §7): 90 days after the newest drill, or after the first generation when
+  there was none, a notification at most every 30 days (`drill_old`), a line in `status` and on the page. **The light
+  does not change for it.** `DRILL_MAX_DAYS=90`.
+- **Box page**: "Last restore drill" in the box card (and "due" when it is); the drill and hand marks look different
+  in the timeline; the detail names what came back per source and whether the generation is kept as a drilled one.
+- **Moving to a new SD card keeps the box as it was.** `purser-card-migrate` now also copies the box id
+  (`/etc/purser/id`; before, the new card made a new one), the time zone (`/etc/timezone`, `/etc/localtime`; before,
+  the new card ran its nightly job at 05:15 UTC), the page's certificate and the maintenance SSH keys. The first boot
+  of a moved card applies the fixed address from the moved `purser.conf` again (before, it came up on DHCP and the
+  gate, which admits one address, refused it).
+- `purser status` on the server names the last drill a box reported.
+- Tests: `tests/unit/good.sh` (the mark's form, links, suspects, the drill class in retention and on a full disk,
+  good / ungood at the console, the reminder never touching the light, the page's parser); `tests/run.sh --restore`
+  runs `purser restore --test` against real PostgreSQL, pgBackRest, borg and restic and a real LUKS2 + btrfs disk
+  (read-only disk, read-write disk, suspect, damaged, wrong cipher pass, weekly copy, the box reading the mark);
+  card migration and the moved card's address.
 - **Generations as a horizontal timeline on the box page.** The newest is on the right with a "today" mark after
   it; gaps between nights are drawn. Each generation shows its date and time, size, the difference to the previous
   generation (files added / deleted / changed, size change), the verdict in the light's colours (green OK, yellow
   warning, red suspicion; a red ring once the suspicion was cleared at the box), source freshness, whether the
   server took the acknowledgement, and whether it is pinned. The chosen generation opens below: audit findings in
   words, files read back, time taken, the server's own check (`clean=`), retention class and restore drill
-  (the box keeps no drill record yet: shown as such). Phone and wide screen, light and dark, Turkish and English.
+  (see "verified good" above). Phone and wide screen, light and dark, Turkish and English.
 - **The box records what the timeline needs.** At publish time a summary is written next to the audit record
   (`denetim/ozet/<id>`: total bytes and files, added / deleted / changed against the previous generation, size
   change, freshness and the server's check from its list, stale sources from its note). Counts and source names
@@ -24,13 +57,48 @@
 
 ### Türkçe
 
+- **"Doğrulanmış iyi", geri yükleme tatbikatıyla kazanılır.** `purser restore --test <kimlik>` (sunucu paketi; kutunun
+  diski takılı başka herhangi bir Linux makinede) nesli kutunun listesine karşı denetler ve her kaynağı kendi
+  aracıyla, geçici bir yerde ve ağsız geri getirir: pgBackRest geri yüklemesi (`--type=immediate`; haftalık / aylık
+  kopyalar `--type=none`), isteğe bağlı olarak üstünde PostgreSQL açılışı (yalnız soket) ve `SELECT 1` ile kendi
+  sorgun; en yeni borg arşivinin tamamının okunması (`extract --dry-run`) ya da bir yolun çıkarılması; restic `check`
+  ve geri yükleme; düz klasörler listeyle. Bütün kaynaklar geri gelirse diske `denetim/iyi/<kimlik>` yazar
+  (`yol=tatbikat`, an, kaynak başına sonuç). Kutu bunu bir sonraki penceresinde okur, "doğrulanmış iyi (tatbikat
+  <tarih>)" diye gösterir, bir kez bildirir (`note drill_ok`) ve **son iki tatbikatlı nesli** takvim ne derse desin
+  korur (`DRILL_KEEP=2`, disk dolduğunda da). Şüphesi kaldırılmamış nesil tatbik edilir ama işaretlenmez; kutu da
+  üstündeki işareti yok sayar. İşaret yalnız korur: hiçbir şey silmez, şüpheyi kaldırmaz, hiçbir sinyali susturmaz.
+  Sunucu işaret koyamaz (kapıda böyle bir fiil yok; verisi `nesil/` altına düşer).
+- **Elle: `good <kimlik>` / `ungood <kimlik>`** seri konsolda (işlem kodu, kimlik yeniden yazılır). Elle işaret
+  (`yol=elle`) ayrı gösterilen bir nottur ("elle, tatbikatsız", kesik çizgili rozet): hiçbir şeyi korumaz, tatbikat
+  sayılmaz. `ungood` iki işareti de kaldırır; o anda hiçbir şey silinmez.
+- **`purser restore`**: `--list` (nesiller; hüküm, şüphe, sabitleme, işaretler ve dönüş noktası kuralı),
+  `--copy <kimlik> --source <ad> --to <dizin>`. Disk salt okunur açılır; yalnız işareti yazmak için okuma-yazma
+  yeniden açılır (`--no-mark` hiç açmaz).
+- **Üç aylık tatbikat hatırlatması** (MIMARI §7): en yeni tatbikattan, hiç yoksa ilk nesilden 90 gün sonra en çok 30
+  günde bir bildirim (`drill_old`), `status`'ta ve sayfada bir satır. **Işık bunun için değişmez.** `DRILL_MAX_DAYS=90`.
+- **Kutu sayfası**: kutu kartında "Son geri yükleme tatbikatı" (zamanı geldiyse uyarıyla); çizelgede tatbikat ve elle
+  işaret farklı görünür; ayrıntı kaynak başına neyin geri geldiğini ve neslin tatbikatlı olarak korunup korunmadığını
+  söyler.
+- **Yeni SD karta geçiş kutuyu olduğu gibi taşır.** `purser-card-migrate` artık kutu kimliğini (`/etc/purser/id`;
+  önceden yeni kart yeni kimlik üretiyordu), saat dilimini (`/etc/timezone`, `/etc/localtime`; önceden yeni kart gece
+  işini 05:15 UTC'de çalıştırıyordu), sayfa sertifikasını ve bakım SSH anahtarlarını da taşır. Taşınan kartın ilk
+  açılışı taşınan `purser.conf`'taki sabit adresi yeniden uygular (önceden DHCP ile açılıyordu ve tek adres kabul eden
+  kapı onu reddediyordu).
+- Sunucuda `purser status`, bir kutunun bildirdiği son tatbikatı yazar.
+- Sınamalar: `tests/unit/good.sh` (işaretin biçimi, bağlar, şüpheliler, saklamada ve dolu diskte tatbikat sınıfı,
+  konsolda good / ungood, ışığa hiç dokunmayan hatırlatma, sayfanın ayrıştırıcısı); `tests/run.sh --restore`,
+  `purser restore --test`'i gerçek PostgreSQL, pgBackRest, borg ve restic ile gerçek bir LUKS2 + btrfs diske karşı
+  çalıştırır (salt okunur disk, okuma-yazma disk, şüpheli, bozuk, yanlış şifre, haftalık kopya, işareti kutunun
+  okuması); kart taşıma ve taşınan kartın adresi.
+
+#### Aynı sürümde: zaman çizelgesi / Also in this release: the timeline
+
 - **Kutu sayfasında nesiller yatay zaman çizelgesi.** En yeni sağda, ardından "bugün" işareti; geceler arasındaki
   boşluklar çizilir. Her nesilde tarih ve saat, boyut, önceki nesle göre fark (eklenen / silinen / değişen dosya,
   boyut farkı), ışığın renkleriyle hüküm (yeşil tamam, sarı uyarı, kırmızı şüphe; şüphe kutunun başında
   kaldırıldıysa kırmızı halka), kaynak tazeliği, sunucunun onayı alıp almadığı ve sabitlenip sabitlenmediği
   görünür. Seçilen neslin ayrıntısı altta açılır: denetim bulguları sözle, geri okunan dosyalar, süre, sunucunun
-  kendi doğrulaması (`clean=`), saklama sınıfı ve geri yükleme tatbikatı (kutu henüz tatbikat kaydı tutmuyor; öyle
-  yazılır). Telefon ve geniş ekran, açık ve koyu, Türkçe ve İngilizce.
+  kendi doğrulaması (`clean=`), saklama sınıfı ve geri yükleme tatbikatı (yukarıda "doğrulanmış iyi"). Telefon ve geniş ekran, açık ve koyu, Türkçe ve İngilizce.
 - **Kutu, çizelgenin gerektirdiğini kaydeder.** Yayın anında denetim kaydının yanına özet yazılır
   (`denetim/ozet/<kimlik>`: toplam bayt ve dosya, önceki nesle göre eklenen / silinen / değişen, boyut farkı,
   sunucunun listesindeki tazelik ve doğrulama, notundaki bayat kaynaklar). Yalnız sayı ve kaynak adı; yol yok. Bu

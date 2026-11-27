@@ -5,8 +5,48 @@
 A backup whose restore has never been tried is not a backup. Do a drill every three months, and
 after every change to the sources.
 
-**Status of this release:** the restore steps below follow from the on-disk format and the tools'
-own documentation and were drilled on our own box on 24 Nov 2026: PostgreSQL (pgBackRest) and borg opened.
+**Status:** the manual steps below follow from the on-disk format and the tools' own documentation and were drilled
+on our own box on 24 Nov 2026: PostgreSQL (pgBackRest) and borg opened. `purser restore --test` (1.2) was tested
+against real PostgreSQL, pgBackRest, borg, restic and a LUKS2 + btrfs disk (`tests/run.sh --restore`), not yet on
+our own box's disk.
+
+## The drill in one command (1.2)
+
+`purser restore` comes with the server package (`noq-purser-server-<version>.tar.gz`; unpack it on the restore
+machine, nothing needs installing). On the restore machine, as root, with the disk on USB:
+
+```sh
+sudo source/purser restore --disk /dev/sdX --list                 # generations, verdicts, marks
+sudo source/purser restore --disk /dev/sdX --test <id> --pg-start \
+     --pg-query 'SELECT count(*) FROM <a table you know>'
+```
+
+It asks for the recovery passphrase and, per source, the tool's passphrase (pgBackRest `repo1-cipher-pass`,
+borg, restic; or `--pg-cipher-pass-file` etc.). It checks the generation against the box's list, restores every
+source with its own tool in scratch space under `/var/tmp` without network, starts PostgreSQL on the restored data
+(socket only, needs the server's major version installed: `--pg-bin`), runs `SELECT 1` and your query, and removes
+the scratch space. When every source came back it writes **verified good (drill <date>)** onto the disk
+(`denetim/iyi/<id>`). The box reads it in its next window: the page shows it, the newest two drilled generations
+are kept whatever the calendar does, and the three-month reminder starts again. A generation whose suspicion was
+not cleared at the box is drilled but not marked. `--no-mark` leaves the disk exactly as it was (it is then never
+opened read-write); `--help` lists every option. The manual steps below do the same by hand.
+
+Large sources take time and space: the list check reads the whole generation, a pgBackRest restore needs the
+size of the database, borg reads (and decrypts) every chunk of the newest archive (`--borg-extract <path>` extracts
+one path instead of reading everything). The scratch space holds restored data: use a machine you trust.
+
+### Which generation to return to after an incident
+
+"Verified good" means: restoring from this generation worked on that day and its content was checked. It does
+not mean "clean": data that was encrypted or damaged slowly also restores without error. The return point is where
+three facts meet:
+
+1. when the incident began (people and forensics know this best);
+2. the box's verdict: generations before that time without an uncleared suspicion (`son-saglam` is the box's own guess);
+3. the drill mark: proof that returning from that generation works.
+
+**Rule:** return to the newest verified-good generation from before the incident began. If there is none, drill
+the newest generation from before the incident without an uncleared suspicion, then return to it.
 
 You need: the disk, a clean Linux machine that has no access to the protected server (a laptop or
 a VM with the network off), the paper pack (disk recovery passphrase, the tools' passphrases and
@@ -65,13 +105,20 @@ cp -a /mnt/purser/nesil/gen-<id>/<source> /restore/repo
 
 Then check something you know: the content of a file, the result of a query.
 
-## 4. Pin what worked
+## 4. Mark what worked
 
-A generation whose restore worked should never be deleted automatically:
+`purser restore --test` marks it for you. By hand, on the restore machine with the disk mounted read-write:
 
-- at the box: `pin <id>` on the serial console (asks for the operation code), or
-- on the restore machine, with the disk mounted read-write: `touch /mnt/purser/denetim/pin/<id>`.
-  The box reads it in its next window.
+```sh
+install -d -m 0700 /mnt/purser/denetim/iyi
+printf 'yol=tatbikat\nat=%s\nkaynaklar=%s\n' "$(date +%s)" "pgbackrest:acildi,borg-yerel:okundu" \
+  > /mnt/purser/denetim/iyi/<id>
+```
+
+Only for a drill that really brought every source back. The box keeps the newest two drilled generations. To keep
+one for ever: `pin <id>` at the serial console (operation code), or `touch /mnt/purser/denetim/pin/<id>` here.
+At the box, `good <id>` marks a generation by hand without a drill: a note, shown apart ("by hand, no drill"), that
+keeps nothing and does not count as a drill; `ungood <id>` removes either mark.
 
 ## 5. Close
 
@@ -91,6 +138,7 @@ denetim/meta/<id>        bayt= dosya= sure= uyari= suphe=
 denetim/supheli/<id>     reason codes of a suspect generation
 denetim/temiz/<id>       the suspect was cleared at the box
 denetim/pin/<id>         pinned
+denetim/iyi/<id>         verified good: yol=tatbikat (a drill) or yol=elle (by hand), at=, kaynaklar=
 denetim/ozet/<id>        summary for the box page: sizes and counts (no paths)
 hazirlik                 staging (may be half-filled; never restore from it)
 ```

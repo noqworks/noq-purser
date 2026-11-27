@@ -207,6 +207,18 @@ full backup × (weekly + monthly copies)
 + borg/restic repositories × 1.5
 ```
 
+### Verified good and the drill class (1.2)
+
+`denetim/iyi/<id>` marks a generation "verified good". `purser restore --test` writes it on the restore machine
+(`yol=tatbikat`) after every source of the generation came back with its own tool; `good <id>` at the box writes a
+hand mark (`yol=elle`). The box reads the file against a fixed form (kind, a number, `name:result` pairs) and
+ignores anything else, a link, and a mark on a generation whose suspicion was not cleared. The newest `DRILL_KEEP`
+(2) drilled generations are kept on top of the calendar, also when the disk is full; older drilled ones go back to
+the calendar. A hand mark keeps nothing. A mark never deletes, never clears a suspicion and never silences a
+signal; the server has no verb to write one, and what it sends lands under `nesil/`. Ninety days after the newest
+drill (or after the first generation, if there was none) the box reminds at most monthly, in `status` and on the
+page; the light does not change for it.
+
 ## Clock
 
 The board has no battery-backed clock. Time comes from the network (chrony; `NTP_SERVERS`,

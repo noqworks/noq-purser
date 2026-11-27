@@ -54,6 +54,14 @@ notu adı) koruma değil, sinyal sayılır.
 | USB-SATA köprüsü takılır | USB aygıtı bir kez yazılımla yeniden başlatılır (authorized 0/1, olmazsa unbind/bind); yine yoksa acil bildirim. Güç anahtarı yok; kabloyu bir insan çıkarıp takmalı |
 | Depo ya da sürüm ele geçirilir | Kutu hiç kod çekmez; yalnız SD kart, sha256'sı denetlenebilen betikle üretilmiş imajla değiştirilerek güncellenir. Sürüm imzası bu sürümde yok |
 
+## "Doğrulanmış iyi" işareti
+
+İşaret şunu söyler: bu nesilden geri yükleme o gün çalıştı ve içerik denetlendi. "Temiz" demez: sabırlı bir
+saldırganın yavaşça şifrelediği ya da zehirlediği veri de hatasız geri yüklenir. Bu yüzden işaret tek başına dönüş
+noktası değildir (docs/restore.tr.md, "Bir olaydan sonra hangi nesle dönülür") ve hiçbir yetkisi yoktur: yalnız bir
+nesli daha uzun korur. Sunucu onu yazamaz; disk ve kurtarma parolası elinde olan yazabilir, ama o zaten diskle her
+şeyi yapabilir. Kutunun başındaki elle işaret işlem kodu ister ve ayrı gösterilir.
+
 ## Pilsiz saat
 
 Kartta pilli saat yoktur. Açılışta saat bir kez ağdan alınır (chrony'nin ilk güncellemeleri).

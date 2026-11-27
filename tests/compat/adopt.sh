@@ -28,9 +28,16 @@ eq "fixture has a pin" 2026-01-02T03-10Z "$pins"
 eq "fixture has a suspect" 2026-01-06T03-10Z "$sus"
 eq "fixture has a pending ack" "2026-01-07T03-10Z tamam" "$(cat "$ST/bekleyen-ack")"
 
-# first boot of the new card with the moved state
+# first boot of the new card with the moved state. purser-card-migrate leaves "migrated"; the fixed
+# address the old card kept in its own system is in purser.conf and is applied again (1.2).
+date -u +%Y-%m-%dT%H:%M:%SZ > "$ST/migrated"
+mkdir -p /etc/netplan; rm -f /etc/netplan/20-purser.yaml
+conf NET_ADDRESS 192.0.2.200/24; conf NET_GATEWAY 192.0.2.1
 clear_notes
 $P firstboot > "$LOGDIR/compat-firstboot.log" 2>&1; eq "firstboot exits 0" 0 $?
+ok "moved card: the fixed address from purser.conf is applied" grep -q 'addresses: \[192.0.2.200/24\]' /etc/netplan/20-purser.yaml
+ok "... with its gateway" grep -q 'via: 192.0.2.1' /etc/netplan/20-purser.yaml
+rm -rf /etc/netplan; unconf NET_ADDRESS; unconf NET_GATEWAY
 eq "setup complete without an operation code" "done" "$(sed -n 's/^state=//p' "$ST/setup")"
 eq "disk marked adopted" adopted "$(sed -n 's/^disk=//p' "$ST/setup")"
 eq "nightly timer enabled" enabled "$(systemctl is-enabled purser.timer 2>/dev/null)"
@@ -58,7 +65,7 @@ ok "new generation published as nesil/gen-<id>" test -d "$G/gen-2026-01-08T03-10
 ok "pin kept" test -e "$A/pin/2026-01-02T03-10Z"
 ok "old suspect still flagged, not cleared" sh -c "test -e $A/supheli/2026-01-06T03-10Z && ! test -e $A/temiz/2026-01-06T03-10Z"
 eq "top level names unchanged" "denetim nesil" "$(find "$M" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ' | sed 's/ $//')"
-eq "audit area names unchanged (1.2 adds ozet/)" "liste meta ozet pin supheli temiz" "$(find "$A" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ' | sed 's/ $//')"
+eq "audit area names unchanged (1.2 adds ozet/ and iyi/)" "iyi liste meta ozet pin supheli temiz" "$(find "$A" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ' | sed 's/ $//')"
 eq "stored list format" "# purser-list 1" "$(head -1 "$A/liste/2026-01-08T03-10Z.list")"
 ok "meta keys bayt/dosya/sure" sh -c "grep -q '^bayt=' $A/meta/2026-01-08T03-10Z && grep -q '^dosya=' $A/meta/2026-01-08T03-10Z && grep -q '^sure=' $A/meta/2026-01-08T03-10Z"
 ok "generations read-only" sh -c "btrfs property get -ts $G/gen-2026-01-08T03-10Z ro | grep -q true"

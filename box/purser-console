@@ -17,6 +17,7 @@ help() {
 Komutlar:
   status            durum
   clear <kimlik>    şüpheyi kaldır (kod)       pin <kimlik>   nesli sabitle (kod)
+  good <kimlik>     elle iyi işareti (kod, tatbikatsız)   ungood <kimlik>  iyi işaretini kaldır (kod)
   disk-on           diski elle aç (kod)        disk-off       diski kilitle
   first-fill        ilk dolum (kod)            selftest       öz sınama
   setup             kurulum sihirbazı          setup-code     ilk işlem kodunu üret
@@ -29,6 +30,7 @@ T
 Commands:
   status            state of the box
   clear <id>        clear a suspect (code)    pin <id>       pin a generation (code)
+  good <id>         mark good by hand (code, no drill)   ungood <id>  remove a good mark (code)
   disk-on           unlock + mount the disk (code)  disk-off  lock it again
   first-fill        first fill (code)         selftest       self-test
   setup             setup wizard              setup-code     create the first operation code
@@ -51,7 +53,7 @@ while :; do
     status|disk-on|disk-off|first-fill|selftest|setup|setup-code|new-code|reset-code|notify-test|shell)
       [ -z "$arg" ] || { echo "?"; continue; }
       ( trap - INT QUIT; exec "$PURSER_BIN" "$cmd" ) ;;
-    clear|pin)
+    clear|pin|good|ungood)
       [[ $arg =~ $ID ]] || { echo "? $cmd <id>"; continue; }
       ( trap - INT QUIT; exec "$PURSER_BIN" "$cmd" "$arg" ) ;;
     help|"?") help ;;

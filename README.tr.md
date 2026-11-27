@@ -69,15 +69,18 @@ Tam liste: [docs/threat-model.tr.md](docs/threat-model.tr.md).
 
 ## Durum
 
-1.1.1, kendi kutumuzda doğrulandı. Test takımı donanımsız çalışır (`tests/run.sh`): birim, gerçek kapı
-ve gerçek btrfs ile uçtan uca gece, saldırı senaryoları, ilk örneğin yazdığı disk ve kartlarla
-uyumluluk; imaj araçları (`tests/run.sh --image-tools`).
+1.1.1, kendi kutumuzda doğrulandı. 1.2.0 (tatbikat komutu ve "doğrulanmış iyi", tatbikat hatırlatması, kart taşıma
+düzeltmeleri) üretildi ve donanımsız sınandı; henüz bir kutuda doğrulanmadı. Test takımı donanımsız çalışır
+(`tests/run.sh`): birim, gerçek kapı ve gerçek btrfs ile uçtan uca gece, saldırı senaryoları, ilk örneğin yazdığı
+disk ve kartlarla uyumluluk; imaj araçları (`tests/run.sh --image-tools`); gerçek PostgreSQL, pgBackRest, borg ve
+restic ile geri yükleme tatbikatı (`tests/run.sh --restore`).
 
 **Geri yükleme tatbikatı geçti (24 Kas 2026).** Kutunun aldığı bir nesil salt okunur açılıp ağsız,
 izole bir konteynerde geri yüklendi: PostgreSQL (pgBackRest) geri yüklendi, kurtarmayı tamamlayıp
 yazılabilir açıldı; son borg arşivi açıldı, çıkarılan dosyalar canlı sistemle birebir aynıydı. Kendi
 tatbikatını üç ayda bir ve kaynaklarda her değişiklikten sonra yap: geri yüklemesi hiç denenmemiş
-yedek, yedek değildir.
+yedek, yedek değildir. 1.2'den itibaren geri yükleme makinesinde `purser restore --test <kimlik>` bunu yapar ve nesli
+"doğrulanmış iyi" olarak işaretler; kutu tatbikatlı son iki nesli korur ve üç ay sonra hatırlatır.
 
 ## Belgeler
 
@@ -93,7 +96,7 @@ yedek, yedek değildir.
 ## Depo
 
 ```
-source/   sunucu: purser-source, purser-gate, purser-admit, purser-pair, purser, install.sh
+source/   sunucu: purser-source, purser-gate, purser-admit, purser-pair, purser-restore, purser, install.sh
 box/      kutu çekirdeği (Bash), sayfa (purser-ui, ui/), ışık, bakım anahtarı, birimler, iletiler (en, tr)
 image/    imaj derleme, purser-setup (kart), flash.sh, kart taşıma, release.sh
 tests/    donanımsız test takımı (Docker)

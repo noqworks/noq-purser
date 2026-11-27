@@ -8,7 +8,7 @@
 
 CONF=${PURSER_CONF:-/etc/purser/purser.conf}
 # shellcheck disable=SC2034
-PURSER_VERSION=1.1.1
+PURSER_VERSION=1.2.0
 
 load_config() {
   if [ -r "$CONF" ]; then
@@ -32,6 +32,8 @@ load_config() {
   : "${SERIAL_TTY:=ttyS0}" "${IMAGE_MAX_DAYS:=182}"
   : "${SCRUB_EVERY_DAYS:=30}" "${SMART_EVERY_DAYS:=30}" "${RESERVE_MIN:=10}"
   : "${LONG_MIN_NIGHTS:=4}" "${MONTHLY_MIN_WEEKS:=3}"
+  # --- keys added in 1.2 ---
+  : "${DRILL_KEEP:=2}" "${DRILL_MAX_DAYS:=90}"
   : "${CODE_ATTEMPTS:=3}" "${SANDBOX:=systemd}" "${BOARD_LED:=auto}"
   : "${SYS_DIR:=/sys}" "${DEV_DIR:=/dev}" "${BY_UUID_DIR:=/dev/disk/by-uuid}" "${MAPPER_DIR:=/dev/mapper}" "${RUN_DIR:=/run/purser}"
   : "${LOCK_FILE:=/run/purser.lock}" "${PURSER_BIN:=/usr/local/sbin/purser}" "${CONSOLE_UNIT:=}"
@@ -46,12 +48,14 @@ frozen_names() {
   # --- disk (LUKS mapper, btrfs layout) ---
   MAP=purser
   GEN_DIR=$MNT/nesil                  # published generations: gen-<id> (daily), uzun-<id> (long retention)
-  AUDIT=$MNT/denetim                  # audit area: liste/ meta/ supheli/ temiz/ pin/ ozet/
+  AUDIT=$MNT/denetim                  # audit area: liste/ meta/ supheli/ temiz/ pin/ ozet/ iyi/
   STAGING=$MNT/hazirlik               # writable snapshot the sync writes into
   LONG_TMP=$GEN_DIR/.uzun-yapim       # long-retention cut under construction
   META_BYTES=bayt META_FILES=dosya META_SECONDS=sure META_WARN=uyari META_SUSPECT=suphe
   # --- disk, added in 1.2: what the page's timeline shows about each generation ---
   SUMMARY=$AUDIT/ozet                 # ozet/<id>: toplam= toplam_dosya= eklenen= silinen= degisen= fark= onceki= taze= sunucu= bayat= kaynak=
+  GOOD=$AUDIT/iyi                     # iyi/<id>: yol=tatbikat|elle at= kaynaklar= arac= ("verified good")
+  AUDIT_DIRS="liste meta supheli temiz pin ozet iyi"
   # --- SD card ---
   SECRETS=/etc/purser/sirlar
   INCOMING=/var/lib/purser-gelen
@@ -85,8 +89,11 @@ frozen_names() {
   ST_CLOCK_SENT=$STATE/clock.sent
   # --- SD card, added in 1.2 ---
   ST_ACKS=$STATE/onaylar                      # "<id> <verdict> <epoch>": acks the server took
+  ST_DRILL=$STATE/tatbikat                    # id= at= (newest restore drill), ilk= (first generation): for the reminder
   ID_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}Z$'
 }
+
+audit_dirs() { local d; for d in $AUDIT_DIRS; do install -d -m 0700 "$AUDIT/$d"; done; }
 
 log() { printf 'purser: %s\n' "$*" >&2; logger -t purser -- "$*" 2>/dev/null || true; }
 say() { printf '%s\n' "$*"; }

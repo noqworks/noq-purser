@@ -65,6 +65,7 @@ apply_setup_conf() {
   shred -u "$SETUP_CONF" 2>/dev/null || rm -f "$SETUP_CONF"
   load_config
   net_apply
+  NET_APPLIED=1
 }
 
 # First boot, no console: erase the one USB disk and make it a Purser disk. Only with the marker
@@ -96,7 +97,7 @@ disk_prepare_unattended() {
   install -d -m 0755 "$MNT"
   mount -o noatime "$MAPPER_DIR/$MAP" "$MNT"
   install -d -m 0755 "$GEN_DIR" "$AUDIT"
-  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin" "$AUDIT/ozet"
+  audit_dirs
   disk_close || true
   setup_mark disk new; setup_mark prepare_disk ""
   log "first boot: disk prepared"
@@ -276,7 +277,7 @@ disk_new() {   # interactive; erases the chosen disk
   conf_set LUKS_UUID "$(cryptsetup luksUUID "$dev")"
   install -d -m 0755 "$MNT"; mount -o noatime "$MAPPER_DIR/$MAP" "$MNT"
   install -d -m 0755 "$GEN_DIR" "$AUDIT"
-  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin" "$AUDIT/ozet"
+  audit_dirs
   disk_close || true
   setup_mark disk new
   say "$(msg I_DISK_READY "$SECRETS/luks-baslik.img")"
@@ -353,6 +354,9 @@ cmd_firstboot() {
   # No card settings is fine: defaults (DHCP, English) and the box waits to be paired.
   [ -r "$CONF" ] || install -m 0644 "$PURSER_LIB/purser.conf.example" "$CONF"
   load_config
+  # A card moved by purser-card-migrate: the fixed address is in the moved purser.conf, but the
+  # new card's system has none yet (the old card kept it in its own system files). Apply it.
+  [ -z "${NET_APPLIED:-}" ] && [ -e "$STATE/migrated" ] && { net_apply || true; }
   [ -n "$SERVER" ] && apply_config || true
   ensure_ssh_key
   ensure_known_hosts && setup_mark hostkey "done"
@@ -481,6 +485,52 @@ cmd_pin() {   # pin <id>
   take_lock; disk_open || return 1
   if [ -d "$GEN_DIR/gen-$id" ] || [ -d "$GEN_DIR/uzun-$id" ]; then : > "$AUDIT/pin/$id"; generations_record; say "$(msg I_PINNED "$id")"
   else say "$(msg E_NO_GENERATION "$id")"; fi
+  disk_close || true
+}
+
+# good <id>: "verified good" by hand. A drill earns the real mark (purser restore --test on the
+# restore machine); this one is a note, shown apart, that keeps nothing and is no drill.
+cmd_good() {
+  local id=$1 c g
+  valid_id "$id" || { say "$(msg E_USAGE_ID good)" >&2; return 2; }
+  code_require || return 1
+  take_lock; disk_open || return 1
+  g=$(good_read "$id" || true)
+  if ! { [ -d "$GEN_DIR/gen-$id" ] || [ -d "$GEN_DIR/uzun-$id" ]; }; then say "$(msg E_NO_GENERATION "$id")"
+  elif [ -e "$AUDIT/supheli/$id" ] && [ ! -e "$AUDIT/temiz/$id" ]; then say "$(msg E_GOOD_SUSPECT "$id")"
+  elif [ "${g%% *}" = tatbikat ]; then say "$(msg I_GOOD_DRILLED "$id")"
+  else
+    say "$(msg W_GOOD_HAND "$id")"
+    printf '%s' "$(msg P_GOOD_CONFIRM)" >&2; read -r c || c=""
+    if [ "$c" = "$id" ]; then
+      install -d -m 0700 "$GOOD"
+      printf 'yol=elle\nat=%s\narac=%s\n' "$(now)" "$PURSER_VERSION" > "$GOOD/.$id.tmp" && mv -f "$GOOD/.$id.tmp" "$GOOD/$id"
+      generations_record
+      notify good_hand default N_GOOD_HAND "$id"
+      say "$(msg I_GOOD_HAND "$id")"
+    else say "$(msg E_ABORTED)"; fi
+  fi
+  disk_close || true
+}
+
+# ungood <id>: remove either mark. Nothing is deleted now; the generation follows the calendar again.
+cmd_ungood() {
+  local id=$1 c g
+  valid_id "$id" || { say "$(msg E_USAGE_ID ungood)" >&2; return 2; }
+  code_require || return 1
+  take_lock; disk_open || return 1
+  if [ -e "$GOOD/$id" ]; then
+    g=$(good_read "$id" || true)
+    if [ "${g%% *}" = tatbikat ]; then g=$(msg T_DRILL); else g=$(msg T_HAND); fi
+    say "$(msg W_UNGOOD "$id" "$g")"
+    printf '%s' "$(msg P_UNGOOD_CONFIRM)" >&2; read -r c || c=""
+    if [ "$c" = "$id" ]; then
+      rm -f "$GOOD/$id"
+      generations_record
+      notify good_removed default N_GOOD_REMOVED "$id"
+      say "$(msg I_UNGOOD "$id")"
+    else say "$(msg E_ABORTED)"; fi
+  else say "$(msg E_NOT_GOOD "$id")"; fi
   disk_close || true
 }
 

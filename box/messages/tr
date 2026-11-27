@@ -188,3 +188,23 @@ N_DISK_PREPARE_FAILED|Kutu diskini hazırlayamadı: %s. Takılı tek bir disk ol
 N_CLOCK_SET|Pil saati telefondan ayarlandı: %s.
 ST_RTC|pil saati ayarlı ve çalışıyor
 ST_RTC_NONE|BİLGİ pil saati yok (yalnız ağ saati)
+# --- 1.2: doğrulanmış iyi, geri yükleme tatbikatı ---
+N_DRILL_OK|%s nesli için geri yükleme tatbikatı geçti (%s); nesil doğrulanmış iyi olarak işaretlendi ve korunuyor.
+N_DRILL_OLD|Son geri yükleme tatbikatı %s gün önce yapıldı. Yenisini yap: docs/restore.tr.md, "purser restore --test".
+N_DRILL_NEVER|İlk nesilden %s gün geçti, henüz geri yükleme tatbikatı yok. Yap: docs/restore.tr.md, "purser restore --test".
+N_GOOD_HAND|%s nesli kutunun başında elle iyi olarak işaretlendi (tatbikatsız).
+N_GOOD_REMOVED|%s neslinin doğrulanmış iyi işareti kutunun başında kaldırıldı; nesil yeniden olağan takvime uyar.
+S_DRILL|Son geri yükleme tatbikatı: %s, nesil %s (%s önce)
+S_DRILL_NONE|Son geri yükleme tatbikatı: kayıt yok
+S_DRILL_DUE|Tatbikat zamanı: %s günden fazla oldu
+W_GOOD_HAND|Bu, %s neslini ELLE iyi olarak işaretler. Yalnız bir nottur: geri yüklenebildiğini bir tatbikat kanıtlamadı. Hiçbir şeyi korumaz (bunun için "pin") ve tatbikat sayılmaz.
+P_GOOD_CONFIRM|İşaretlemek için nesil kimliğini yaz: 
+I_GOOD_HAND|%s elle iyi olarak işaretlendi (tatbikatsız).
+I_GOOD_DRILLED|%s zaten bir geri yükleme tatbikatıyla doğrulanmış iyi; yapılacak bir şey yok.
+E_GOOD_SUSPECT|%s şüpheli ve şüphesi kaldırılmamış; iyi olarak işaretlenemez. Önce ona bak ("clear").
+E_NOT_GOOD|%s neslinde doğrulanmış iyi işareti yok.
+W_UNGOOD|Bu, %s neslinin doğrulanmış iyi işaretini kaldırır (%s). Hiçbir şey silinmez; nesil yeniden olağan takvime uyar.
+P_UNGOOD_CONFIRM|İşareti kaldırmak için nesil kimliğini yaz: 
+I_UNGOOD|%s neslinin işareti kaldırıldı.
+T_DRILL|geri yükleme tatbikatı
+T_HAND|elle

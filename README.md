@@ -70,15 +70,19 @@ The full list is in [docs/threat-model.md](docs/threat-model.md).
 
 ## Status
 
-1.1.1, verified on our own box. The test suite runs without hardware (`tests/run.sh`): unit,
+1.1.1, verified on our own box. 1.2.0 (restore drill command and "verified good", drill reminder, card
+migration fixes) is built and tested without hardware; it is not verified on a box yet. The test suite runs without hardware (`tests/run.sh`): unit,
 end-to-end night with a real gate and a real btrfs, attack scenarios, compatibility with disks and
-SD cards written by the prototype; image tools (`tests/run.sh --image-tools`).
+SD cards written by the prototype; image tools (`tests/run.sh --image-tools`); the restore drill against real
+PostgreSQL, pgBackRest, borg and restic (`tests/run.sh --restore`).
 
 **Restore drill passed (24 Nov 2026).** A generation taken by the box was opened read-only and
 restored in an isolated container with no network: PostgreSQL (pgBackRest) restored, recovered and
 opened writable; the last borg archive opened and the extracted files were identical to the live
 system. Run your own drill every three months and after every change to your sources: a backup
-whose restore has never been tried is not a backup.
+whose restore has never been tried is not a backup. From 1.2: `purser restore --test <id>` on the restore machine does
+it and marks the generation "verified good"; the box keeps the newest two drilled generations and reminds you after
+three months.
 
 ## Documents
 
@@ -94,7 +98,7 @@ whose restore has never been tried is not a backup.
 ## Repository
 
 ```
-source/   server side: purser-source, purser-gate, purser-admit, purser-pair, purser, install.sh
+source/   server side: purser-source, purser-gate, purser-admit, purser-pair, purser-restore, purser, install.sh
 box/      box core (Bash), page (purser-ui, ui/), light, maintenance switch, units, messages (en, tr)
 image/    image build, purser-setup (card), flash.sh, card migration, release.sh
 tests/    hardware-free test suite (Docker)

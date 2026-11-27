@@ -93,8 +93,18 @@ image/purser-card-migrate --from /dev/sdX --to /dev/sdY
 
 `purser-card-migrate` imajı değiştirdikten sonra yeni bir `.img.sha256` yazar; `flash.sh` yazdığı
 dosyayı denetler. Yeni imaja gömülü `setup.conf` korunur: anahtarları (ör. sabit adres) ilk
-açılışta taşınan `purser.conf`'un önüne geçer; eski kartın kendi ağ ayarları işletim sistemindedir
-ve taşınmaz.
+açılışta taşınan `purser.conf`'un önüne geçer. Kurulumda verilen sabit adres `purser.conf`'ta
+(`NET_ADDRESS`) durur ve yeniden uygulanır; eski kartın işletim sisteminde elle yapılmış ağ ayarları
+taşınmaz.
+
+Taşınanlar: `purser.conf`, kutu kimliği, disk anahtarı, LUKS başlık yedeği, bildirim adresi, kutunun SSH
+anahtarı ve kapının ana bilgisayar anahtarı, sayfanın sertifikası, bakım SSH anahtarları, saat dilimi ve
+`/var/lib/purser`.
+
+Mac'te: `purser-card-migrate` Linux ister (kartlarda ext4 var). Ağı kapatılmış bir Linux sanal makinesi (ör.
+UTM, QEMU arka ucu, Debian) ve ona verilen harici bir USB kart okuyucu kullanın; yerleşik SD yuvası sanal
+makineye verilemez. Açma ve taşıma işini `/dev/shm` içinde (bellekte) yapın, disk anahtarı sanal makinenin
+diskine hiç inmesin; sonra sanal makineyi kapatın. `flash.sh` macOS'ta da çalışır.
 
 Eski kart salt okunur bağlanır ve değişmeden kalır. İlk açılışta kutu taşınan yapılandırmayı ve
 diski LUKS UUID'siyle bulur, sahiplenir ve gece işini sürdürür. Prototipten gelen kartta işlem kodu

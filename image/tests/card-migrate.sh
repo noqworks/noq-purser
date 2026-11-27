@@ -15,6 +15,12 @@ echo 'NTFY_URL="https://ntfy.example.org/SECRETMARKER"' > old/etc/purser/sirlar/
 echo SECRETMARKER-SSH > old/etc/purser/ssh/id_ed25519; chmod 0600 old/etc/purser/ssh/id_ed25519; chown 997:997 old/etc/purser/ssh/id_ed25519
 echo "ssh-ed25519 AAAA test" > old/etc/purser/ssh/id_ed25519.pub; echo "[192.0.2.10]:2222 ssh-ed25519 AAAA" > old/etc/purser/ssh/known_hosts
 echo 2026-01-07T03-10Z > old/var/lib/purser/son-yayin; printf 'state=done\nhostkey=done\n' > old/var/lib/purser/setup
+echo BRF6 > old/etc/purser/id
+mkdir -p old/etc/purser/ui old/root/.ssh new/usr/share/zoneinfo/Europe
+echo SECRETMARKER-UIKEY > old/etc/purser/ui/key.pem; chmod 0600 old/etc/purser/ui/key.pem; echo CERT > old/etc/purser/ui/cert.pem
+echo "ssh-ed25519 AAAAmaint umut" > old/root/.ssh/authorized_keys; chmod 0600 old/root/.ssh/authorized_keys
+echo Europe/Istanbul > old/etc/timezone; ln -s /usr/share/zoneinfo/Europe/Istanbul old/etc/localtime
+echo TZif > new/usr/share/zoneinfo/Europe/Istanbul; ln -s /usr/share/zoneinfo/Etc/UTC new/etc/localtime
 echo VERSION=1.0.0 > new/usr/local/lib/purser/image-release
 mk old old.img; mk new new.img
 oldsum=$(sha256sum old.img)
@@ -33,6 +39,10 @@ t "ssh key mode 0600, owner root (firstboot chowns by name)" '[ "$(stat -c %a:%u
 t "state copied" '[ "$(cat /m/var/lib/purser/son-yayin)" = 2026-01-07T03-10Z ]'
 t "setup state reset so first boot runs" '! grep -q "^state=" /m/var/lib/purser/setup && grep -q hostkey=done /m/var/lib/purser/setup'
 t "migration marker" 'test -s /m/var/lib/purser/migrated'
+t "box id kept (BRF6 stays BRF6)" '[ "$(cat /m/etc/purser/id)" = BRF6 ]'
+t "time zone kept (the nightly time is local)" '[ "$(cat /m/etc/timezone)" = Europe/Istanbul ] && [ "$(readlink /m/etc/localtime)" = /usr/share/zoneinfo/Europe/Istanbul ]'
+t "page certificate kept, key 0600" '[ -s /m/etc/purser/ui/cert.pem ] && [ "$(stat -c %a:%u /m/etc/purser/ui/key.pem)" = 600:0 ]'
+t "maintenance SSH keys kept" 'grep -q AAAAmaint /m/root/.ssh/authorized_keys && [ "$(stat -c %a /m/root/.ssh/authorized_keys)" = 600 ]'
 umount /m; losetup -d "$d"
 sed -i 's/SERVER=192.0.2.10/SERVER=192.0.2.11/' old/etc/purser/purser.conf; mk old old2.img
 bash $M --from /t/old2.img --to /t/new.img >/dev/null 2>&1; rc=$?

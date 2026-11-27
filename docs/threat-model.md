@@ -54,6 +54,14 @@ note names) are treated as signals, not as protection.
 | Hung USB-SATA bridge | One software reset of the USB device (authorized 0/1, else unbind/bind); still missing → urgent notification. There is no power switch; a person has to re-plug the cable |
 | Repository or release compromised | The box never fetches code; it is updated only by replacing the SD card with a scripted image whose sha256 you can check. Release signing is not part of this release |
 
+## The "verified good" mark
+
+The mark says: restoring from this generation worked on that day and the content was checked. It does not say
+"clean": a patient attacker's slowly encrypted or poisoned data also restores without error. So the mark is never
+the return point on its own (see docs/restore.md, "Which generation to return to"), and it has no power: it only
+keeps a generation longer. The server cannot write it; someone with the disk and the recovery passphrase can, but
+they can already do anything with the disk. A hand mark at the box needs the operation code and is shown apart.
+
 ## Clock without a battery
 
 The board has no battery-backed clock. At boot the clock is taken from the network once (chrony's

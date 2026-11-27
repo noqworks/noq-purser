@@ -181,6 +181,8 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--yazi);out
 .isaret svg{flex:none;width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .isaret[data-ton=uyari]{color:var(--yazi)}.isaret[data-ton=uyari] svg{stroke:var(--sari)}
 .isaret[data-ton=guclu]{color:var(--yazi);box-shadow:inset 0 0 0 1px var(--cam-kenar)}
+.isaret[data-ton=elle]{color:var(--soluk);background:none;outline:1px dashed var(--cam-kenar);outline-offset:-1px}
+.tatbikat-gec{color:var(--yazi)}.tatbikat-gec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sari);margin-right:6px;vertical-align:1px}
 .aralik{width:64px}
 .aralik .ray::before{background:none;border-top:2px dashed var(--ray);height:0}
 .aralik small{padding-top:6px;text-align:center;font-size:12px;color:var(--cok-soluk);font-variant-numeric:tabular-nums}
@@ -338,6 +340,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--yazi);out
    <div><dt data-t="acikKalma"></dt><dd id="acik">—</dd></div>
    <div><dt data-t="saat" id="saat-baslik"></dt><dd id="saat">—</dd></div>
    <div class="genis"><dt data-t="disk"></dt><dd id="disk">—</dd></div>
+   <div class="genis"><dt data-t="sonTatbikat"></dt><dd id="tatbikat">—</dd></div>
   </dl>
  </section>
 
@@ -409,7 +412,7 @@ const $=id=>document.getElementById(id);
 const DIL=(document.documentElement.dataset.dil||new URLSearchParams(location.search).get("dil")||navigator.language||"en").toLowerCase().startsWith("tr")?"tr":"en";
 const METIN={
  tr:{bakimKapali:"Bakım kapalı",bakimAcik:"Bakım açık",anahtarYok:"Anahtar okunamadı",okunuyor:"Okunuyor",okunuyorMetin:"Kutu durumu okunuyor.",
-  kutu:"Kutu",saat:"Saat",saatAyar:"Saati telefondan ayarla",saatKaynak:{ntp:"Ağ saati",rtc:"Pil saati",none:"Güvenilmez"},sonGece:"Son sağlam nesil",disk:"Disk",kart:"Kart",baglanti:"Bağlantı",acikKalma:"Açık kalma",nesiller:"Nesiller",
+  kutu:"Kutu",saat:"Saat",saatAyar:"Saati telefondan ayarla",saatKaynak:{ntp:"Ağ saati",rtc:"Pil saati",none:"Güvenilmez"},sonGece:"Son sağlam nesil",sonTatbikat:"Son geri yükleme tatbikatı",tatbikatHic:"Kayıt yok",tatbikatOnce:"%s · %s gün önce",tatbikatGec:"Tatbikat zamanı: %s günü geçti. purser restore --test ile yap; ışık bunun için değişmez.",disk:"Disk",kart:"Kart",baglanti:"Bağlantı",acikKalma:"Açık kalma",nesiller:"Nesiller",
   nesilYok:"Henüz nesil yok. İlk yedek, eşleşmeden sonraki gece çekilir.",islemler:"İşlemler",calistir:"Şimdi çalıştır",diskAc:"Diski aç (30 dk)",ozSinama:"Öz sınama",
   eslesme:"Sunucuyla eşleş",kapat:"Düzgün kapat",islemNot:"Her işlem kâğıttaki 12 haneli işlem kodunu ister. Üç yanlış denemeden sonra kod bir süre kilitlenir.",
   isikAnlami:"Işığın anlamı",seritEtiket:"Işık durumları; yana kaydır",yedekYok:"Henüz yedek yok",diskYok:"Disk görünmüyor",diskDenetle:"Diski denetle",diskYokDurum:["Disk takılı değil","Disk USB'de görünmüyor; gece işi çalışamaz. Bağlayıp kutuyu kapatıp aç."],modelYok:"model okunamıyor",
@@ -428,7 +431,7 @@ const METIN={
   denetimNot:"Çekme bitti; kutu çektiği yedeği denetliyor.",grafikSol:"2 dk önce",grafikSag:"şimdi",tepe:"en yüksek %s",alinan:"Alınan",gecen:"Geçen süre",
   alinanGorulen:"İşin başında ölçülmedi; alınan, bu sayfanın ilk gördüğü değerden (%s) bu yana sayılıyor.",olcum:"%s ölçümü"},
  en:{bakimKapali:"Maintenance off",bakimAcik:"Maintenance on",anahtarYok:"Switch unreadable",okunuyor:"Reading",okunuyorMetin:"Reading the box status.",
-  kutu:"Box",saat:"Clock",saatAyar:"Set the clock from this phone",saatKaynak:{ntp:"Network time",rtc:"Battery clock",none:"Not trusted"},sonGece:"Last sound generation",disk:"Disk",kart:"Board",baglanti:"Link",acikKalma:"Uptime",nesiller:"Generations",
+  kutu:"Box",saat:"Clock",saatAyar:"Set the clock from this phone",saatKaynak:{ntp:"Network time",rtc:"Battery clock",none:"Not trusted"},sonGece:"Last sound generation",sonTatbikat:"Last restore drill",tatbikatHic:"None recorded",tatbikatOnce:"%s · %s days ago",tatbikatOnce1:"%s · 1 day ago",tatbikatGec:"A restore drill is due: more than %s days. Do one with purser restore --test; the light does not change for this.",disk:"Disk",kart:"Board",baglanti:"Link",acikKalma:"Uptime",nesiller:"Generations",
   nesilYok:"No generations yet. The first backup is pulled the night after pairing.",islemler:"Actions",calistir:"Run now",diskAc:"Open the disk (30 min)",ozSinama:"Self-test",
   eslesme:"Pair with server",kapat:"Shut down cleanly",islemNot:"Every action asks for the 12-digit operation code on your paper. After three wrong tries the code locks for a while.",
   isikAnlami:"What the light means",seritEtiket:"Light states; scroll sideways",yedekYok:"No backup yet",diskYok:"No disk detected",diskDenetle:"Check the disk",diskYokDurum:["No disk","The disk is not on USB; the nightly job cannot run. Connect it, then restart the box."],modelYok:"model unreadable",
@@ -534,6 +537,9 @@ async function oku(){
   $("disk-hiz").innerHTML=d.link?`${parseInt(d.link)}<small> Mbit/s</small>`:"—";
   $("acik").textContent=sure(v.uptime_s);
   const ck=v.clock||{},iyi=ck.source==="ntp"||ck.source==="rtc";$("saat-baslik").textContent=iyi?METIN.saatKaynak[ck.source]:METIN.saat;$("saat").textContent=iyi&&ck.now?saatYaz(ck.now,ck.tz):METIN.saatKaynak.none;$("saat-dugme").hidden=!(ck.rtc&&ck.source!=="ntp");
+  const tb=v.drill||{},tbd=$("tatbikat");tbd.replaceChildren();
+  tbd.append(tb.at&&tb.id?(tb.days===1&&METIN.tatbikatOnce1?METIN.tatbikatOnce1:METIN.tatbikatOnce).replace("%s",anYaz(tb.at)).replace("%s",tam(tb.days??0)):METIN.tatbikatHic);
+  if(tb.due){const g=el("p","tatbikat-gec",METIN.tatbikatGec.replace("%s",tb.max_days));tbd.append(g)}
   $("surum").textContent=`${METIN.surum} ${v.version}`;
   nesilCiz(v);
   document.querySelector("[data-eslesme]").hidden=!!v.paired;
@@ -549,7 +555,8 @@ const NM={
   sunucuDog:"Sunucunun kendi doğrulaması",sunucu:{yes:"Geçti",no:"Başarısız",unknown:"Yapılandırılmamış"},
   onayBas:"Onay (ack)",onayMetin:{sent:"Sunucu aldı, %s",pending:"Gönderilemedi; bir sonraki gece yeniden denenir",missing:"Sunucuya ulaşmadı"},
   saklama:"Saklama",sabitlendi:"sabitlendi, budanmaz",tatbikat:"Geri yükleme tatbikatı",tatbikatYok:"Bu nesil için kutuda tatbikat kaydı yok.",
-  iyiTatbikat:"Doğrulanmış iyi: tatbikat %s tarihinde geçti",iyiElle:"Elle işaretlendi, tatbikatsız (%s)",
+  iyiTatbikat:"Doğrulanmış iyi: tatbikat %s tarihinde geçti",iyiElle:"Elle işaretlendi, tatbikatsız (%s)",iyiEl:"Elle",
+  iyiKorunur:"Son tatbikatlı nesillerden biri; budanmaz",tatbikatla:"tatbikatla korunuyor",sonuc:{acildi:"veritabanı açıldı, sorgu geçti",geri_yuklendi:"geri yüklendi",okundu:"bütün arşiv okundu",cikarildi:"çıkarıldı",denetlendi:"denetlendi, geri yüklendi",eslesti:"liste tuttu"},
   bulgular:"Denetim bulguları",bulguYok:"Bulgu yok: toplu silinme, toplu değişme, değişmez dosyada değişiklik ya da bayat kaynak görülmedi.",
   temizNot:"Şüphe kutunun başında işlem koduyla kaldırıldı.",sonradanNot:"Bu özet sonradan, kutuda saklanan listelerden çıkarıldı.",
   eskiNot:"Bu nesil için ayrıntı henüz yok; kutu bir sonraki gece işinde çıkarır.",ileri:"Önceki nesil",geriN:"Sonraki nesil",serit:"Nesiller; yana kaydır, ok tuşlarıyla seç",
@@ -562,7 +569,8 @@ const NM={
   sunucuDog:"The server's own check",sunucu:{yes:"Passed",no:"Failed",unknown:"Not configured"},
   onayBas:"Acknowledgement",onayMetin:{sent:"Taken by the server, %s",pending:"Could not be sent; tried again next night",missing:"Never reached the server"},
   saklama:"Retention",sabitlendi:"pinned, never pruned",tatbikat:"Restore drill",tatbikatYok:"The box has no drill record for this generation.",
-  iyiTatbikat:"Verified good: restore drill passed on %s",iyiElle:"Marked by hand, no drill (%s)",
+  iyiTatbikat:"Verified good: restore drill passed on %s",iyiElle:"Marked by hand, no drill (%s)",iyiEl:"By hand",
+  iyiKorunur:"One of the newest drilled generations; never pruned",tatbikatla:"kept as a drilled generation",sonuc:{acildi:"database opened, query passed",geri_yuklendi:"restored",okundu:"whole archive read",cikarildi:"extracted",denetlendi:"checked, restored",eslesti:"list matched"},
   bulgular:"Audit findings",bulguYok:"No findings: no mass deletion, no mass change, no change to files that never change, no stale source.",
   temizNot:"The suspicion was cleared at the box with the operation code.",sonradanNot:"This summary was made later, from the lists the box keeps.",
   eskiNot:"No details for this generation yet; the box makes them in its next nightly job.",ileri:"Previous generation",geriN:"Next generation",serit:"Generations; scroll sideways, choose with the arrow keys",
@@ -629,7 +637,7 @@ function nesilCiz(v){
   if(n.fresh!=null)is.append(n.fresh?isaret("taze",NM.taze):isaret("uyari",NM.bayat,"uyari"));
   if(n.ack)is.append(n.ack.state==="sent"?isaret("onay",NM.onay.sent):n.ack.state==="pending"?isaret("bekle",NM.onay.pending):isaret("uyari",NM.onay.missing,"uyari"));
   if(n.pinned)is.append(isaret("sabit",NM.sabit,"guclu"));
-  if(n.good)is.append(isaret("iyi",NM.iyi,"guclu"));
+  if(n.good)is.append(n.good.how==="drill"?isaret("iyi",NM.iyi,"guclu"):isaret("iyi",NM.iyiEl,"elle"));
   if(is.childNodes.length)k.append(is);
   d.append(ust,ray,k);
   d.setAttribute("aria-label",`${uzunTarih(t)}, ${sinif(n)}, ${NM.hukum[hukumAnahtar(n)]}${n.total!=null?", "+boyut(n.total):""}`);
@@ -656,9 +664,11 @@ function ayrintiCiz(n,v){const a=$("ayrinti");if(!n){a.replaceChildren();return}
  const dl=el("dl","olcu");
  const fk=n.added==null?"—":!n.prev?NM.ilk:`${boyutFark(n.delta)??"—"} · ${isaretli(n.added)} ${NM.eklenen}, ${tam(n.deleted)} ${NM.silinen}, ${tam(n.changed)} ${NM.degisen}`;
  const tz=n.fresh==null?"—":n.fresh?NM.tazeHep:(n.stale||[]).length?n.stale.map(s=>NM.bayatKaynak.replace("%s",s.name).replace("%s",s.h)).join("; "):NM.bayatGenel;
- const tb=n.good?(n.good.how==="drill"?NM.iyiTatbikat:NM.iyiElle).replace("%s",n.good.at?uzunTarih(n.good.at):"—"):NM.tatbikatYok;
+ let tb=n.good?(n.good.how==="drill"?NM.iyiTatbikat:NM.iyiElle).replace("%s",n.good.at?uzunTarih(n.good.at):"—"):NM.tatbikatYok;
+ if(n.good&&n.good.sources)tb+=". "+n.good.sources.map(k=>`${k.name}: ${NM.sonuc[k.result]||k.result}`).join("; ");
+ if(n.good&&n.good.kept)tb+=". "+NM.iyiKorunur;
  dl.append(satir(NM.boy,n.total!=null?boyut(n.total):"—"),satir(NM.dosya,n.files!=null?tam(n.files):"—"),
-  satir(NM.saklama,[sinif(n),n.pinned?NM.sabitlendi:null].filter(Boolean).join(", ")),satir(NM.sure,n.seconds!=null?sure(n.seconds):"—"),
+  satir(NM.saklama,[sinif(n),n.pinned?NM.sabitlendi:null,n.good&&n.good.kept?NM.tatbikatla:null].filter(Boolean).join(", ")),satir(NM.sure,n.seconds!=null?sure(n.seconds):"—"),
   satir(NM.fark,fk,true),satir(NM.geri,n.read_files!=null?`${tam(n.read_files)} · ${boyut(n.bytes)}`:"—",true),
   satir(NM.tazelik,tz,true),satir(NM.sunucuDog,n.server_check?NM.sunucu[n.server_check]:"—",true),
   satir(NM.onayBas,n.ack?NM.onayMetin[n.ack.state].replace("%s",n.ack.at?anYaz(n.ack.at):""):"—",true));

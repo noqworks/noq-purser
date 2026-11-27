@@ -9,8 +9,12 @@
 #           enough: migrate into the image, then flash it), or a mounted new root
 #   --force replace a different purser.conf / an embedded setup.conf on the target
 #
-# Copied: /etc/purser/purser.conf, /etc/purser/sirlar/ (disk key, LUKS header backup,
-# notification address), /etc/purser/ssh/ (box key, gate host key), /var/lib/purser/ (state).
+# Copied: /etc/purser/purser.conf, /etc/purser/id (the box id: BRF6 stays BRF6), /etc/purser/sirlar/
+# (disk key, LUKS header backup, notification address), /etc/purser/ssh/ (box key, gate host key),
+# /etc/purser/ui/ (the page's certificate), /var/lib/purser/ (state), the time zone (/etc/timezone,
+# /etc/localtime: the nightly time is local time) and the maintenance SSH keys
+# (/root/.ssh/authorized_keys). The fixed address, if any, is in purser.conf (NET_ADDRESS); the
+# first boot of the new card applies it again.
 # File modes are kept; ownership is set by the box at first boot (users are chowned by name).
 # Secret contents are never printed. The old card is only read.
 set -euo pipefail
@@ -105,7 +109,30 @@ cp --preserve=mode,timestamps "$S/etc/purser/purser.conf" "$T/etc/purser/purser.
 echo "  /etc/purser/purser.conf"
 copy_tree etc/purser/sirlar
 copy_tree etc/purser/ssh
+copy_tree etc/purser/ui
 copy_tree var/lib/purser
+copy_file() {   # copy_file <relative path> <mode>: a single file, if the old card has it
+  [ -f "$S/$1" ] && [ ! -L "$S/$1" ] || return 0
+  install -d "$T/$(dirname "$1")"
+  install -m "$2" -o root -g root "$S/$1" "$T/$1"
+  echo "  /$1"
+}
+# the box id (not a secret): without it the first boot would make a new one
+if [ -s "$S/etc/purser/id" ]; then
+  id=$(tr -cd 'A-Z0-9' < "$S/etc/purser/id" | cut -c1-4)
+  if [[ $id =~ ^[A-HJ-NP-Z2-9]{4}$ ]]; then printf '%s\n' "$id" > "$T/etc/purser/id"; chmod 0644 "$T/etc/purser/id"; echo "  /etc/purser/id ($id)"
+  else echo "WARNING: the old card's box id is not valid; the new card makes a new one" >&2; fi
+fi
+# the time zone: NIGHT_AT and POLL_UNTIL are local times
+tz=""; [ -f "$S/etc/timezone" ] && tz=$(tr -cd 'A-Za-z0-9/_+-' < "$S/etc/timezone" | head -c 64)
+if [ -z "$tz" ] && [ -L "$S/etc/localtime" ]; then tz=$(readlink "$S/etc/localtime" | sed -n 's|.*/zoneinfo/||p' | tr -cd 'A-Za-z0-9/_+-'); fi
+if [ -n "$tz" ] && [[ $tz != *..* ]] && [ -e "$T/usr/share/zoneinfo/$tz" ]; then
+  ln -sfn "/usr/share/zoneinfo/$tz" "$T/etc/localtime"; printf '%s\n' "$tz" > "$T/etc/timezone"
+  echo "  /etc/timezone ($tz)"
+elif [ -n "$tz" ]; then echo "WARNING: time zone $tz is not in the new image; the new card stays on its default" >&2; fi
+# maintenance SSH keys (public keys only)
+copy_file root/.ssh/authorized_keys 0600
+[ -e "$T/root/.ssh" ] && chmod 0700 "$T/root/.ssh"
 # a fresh first boot on the new card: it adopts the disk, applies the configuration, fixes owners
 rm -f "$T/var/lib/purser/setup.done"
 [ -e "$T/var/lib/purser/setup" ] && sed -i '/^state=/d' "$T/var/lib/purser/setup"
