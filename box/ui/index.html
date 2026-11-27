@@ -146,14 +146,69 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--yazi);out
 .pin-cizim svg{display:block;width:100%;height:auto}
 .pin-cizim text{font:600 9px ui-sans-serif,system-ui,-apple-system,sans-serif;fill:#9a9ca2}
 .pin-cizim text.k{fill:#e9e9e6}
-/* nesiller: yana kayan küçük kartlar */
-.nesil-serit{display:flex;gap:10px;margin:14px calc(var(--ic) * -1) 0;padding:2px var(--ic) 4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
- overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
-.nesil-serit::-webkit-scrollbar{display:none}
-.nesil{flex:0 0 42%;scroll-snap-align:start;display:grid;gap:6px;padding:14px;border-radius:var(--kose-ic);background:var(--iz);box-shadow:inset 0 0 0 1px var(--cizgi)}
-.nesil b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-.nesil span{font-size:13px;color:var(--soluk)}
-.nesil:first-child{background:var(--cam-guclu);box-shadow:inset 0 0 0 1px var(--cam-kenar)}
+/* nesiller: yatay zaman çizelgesi; en yeni sağda, sonda "bugün". Üç sıra: tarih, ray (hüküm noktası), özet kartı */
+.nesil-bolum{--ray:color-mix(in srgb,var(--cok-soluk) 45%,transparent)}
+@media (min-width:900px){.nesil-bolum{margin-inline:calc((100% - min(100vw - 48px,1040px)) / 2)}}
+.zaman{margin:16px calc(var(--ic) * -1) 0}
+.zaman-serit{display:flex;overflow-x:auto;overflow-y:hidden;padding:0 var(--ic) 6px;scroll-padding-inline:var(--ic);scroll-snap-type:x proximity;
+ overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;outline:none}
+.zaman-serit::-webkit-scrollbar{display:none}
+.dugum,.aralik,.bugun{flex:none;display:grid;grid-template-rows:54px 26px auto;align-content:start}
+.dugum{width:140px;scroll-snap-align:end;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dugum:focus-visible{outline:none}.dugum:focus-visible .kart{outline:2px solid var(--yazi);outline-offset:2px}
+.tarih{display:grid;align-content:end;gap:1px;padding:0 0 6px 2px;white-space:nowrap}
+.tarih b{font-size:15px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tarih small{overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.dugum .tarih{padding-right:12px}
+.ray{position:relative;display:flex;align-items:center}
+.ray::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--ray)}
+.dugum:first-child .ray::before{left:6px}
+.ray i{position:relative;margin-left:2px;width:14px;height:14px;border-radius:50%;background:var(--renk,var(--cok-soluk));
+ box-shadow:0 0 10px color-mix(in srgb,var(--renk,transparent) 55%,transparent)}
+.dugum[data-hukum=ok]{--renk:var(--yesil)}.dugum[data-hukum=warning]{--renk:var(--sari)}.dugum[data-hukum=suspect]{--renk:var(--kirmizi)}
+.dugum[data-temiz] .ray i,.lejant i.temiz{background:none;box-shadow:inset 0 0 0 2.5px var(--kirmizi)}
+.dugum[data-son] .ray i::after{content:"";position:absolute;inset:-5px;border-radius:50%;box-shadow:0 0 0 1.5px var(--renk)}
+.kart{display:grid;gap:5px;margin:6px 10px 0 0;padding:12px;border-radius:var(--kose-ic);background:var(--iz);box-shadow:inset 0 0 0 1px var(--cizgi);
+ transition:background .2s,box-shadow .2s}
+.dugum[aria-pressed=true] .kart{background:var(--cam-guclu);box-shadow:inset 0 0 0 1.5px var(--yazi)}
+@media (hover:hover){.dugum:hover .kart{background:var(--cam-guclu)}}
+.kart .boy{font-size:17px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kart .fark{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.kart .fark span:first-child{color:var(--yazi)}
+.isaretler{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.isaret{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border-radius:999px;font-size:12px;line-height:16px;color:var(--soluk);
+ background:var(--iz);box-shadow:inset 0 0 0 1px var(--cizgi);white-space:nowrap}
+.isaret svg{flex:none;width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.isaret[data-ton=uyari]{color:var(--yazi)}.isaret[data-ton=uyari] svg{stroke:var(--sari)}
+.isaret[data-ton=guclu]{color:var(--yazi);box-shadow:inset 0 0 0 1px var(--cam-kenar)}
+.aralik{width:64px}
+.aralik .ray::before{background:none;border-top:2px dashed var(--ray);height:0}
+.aralik small{padding-top:6px;text-align:center;font-size:12px;color:var(--cok-soluk);font-variant-numeric:tabular-nums}
+.bugun{width:118px;padding-right:2px}
+.bugun .tarih{justify-items:start;padding-left:10px}
+.bugun-hap{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;color:var(--zemin);background:var(--yazi)}
+.bugun .ray::before{right:auto;width:10px;border-top:2px dashed var(--ray);background:none;height:0}
+.bugun .ray::after{content:"";position:absolute;left:10px;top:-8px;bottom:-8px;width:2px;border-radius:2px;background:var(--yazi)}
+.bugun small{padding:6px 0 0 10px;font-size:12px;color:var(--soluk)}
+.lejant{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--soluk)}
+.lejant span{display:inline-flex;align-items:center;gap:6px}
+.lejant i{width:10px;height:10px;border-radius:50%;background:var(--r)}
+.lejant i.son{background:none;box-shadow:inset 0 0 0 1.5px var(--soluk),0 0 0 2px transparent;width:14px;height:14px}
+/* seçilen neslin ayrıntısı */
+.ayrinti{margin-top:16px;padding-top:16px;border-top:1px solid var(--cizgi)}
+.ayrinti-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ayrinti-baslik{font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.ayrinti-alt{margin-top:3px;font-size:13px;color:var(--soluk)}
+.hukum{flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--iz);box-shadow:inset 0 0 0 1px var(--cizgi)}
+.hukum b{width:8px;height:8px;border-radius:50%;background:var(--renk,var(--cok-soluk));box-shadow:0 0 8px var(--renk,transparent)}
+.hukum[data-temiz] b{background:none;box-shadow:inset 0 0 0 2px var(--kirmizi)}
+.ayrinti .olcu{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ayrinti .olcu dd{font-size:15px;font-weight:550;line-height:1.4;overflow-wrap:break-word;hyphens:auto}
+.ayrinti-kimlik{margin-top:2px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--cok-soluk)}
+.ayrinti .olcu dd small{font-size:12px}
+.ayrinti h3{margin:18px 0 0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--cok-soluk)}
+.bulgular li{align-items:flex-start;font-size:14px}.bulgular .nokta{margin-top:5px;width:10px;height:10px}
+@media (min-width:900px){.ayrinti .olcu{grid-template-columns:repeat(4,minmax(0,1fr))}.ayrinti .olcu .genis{grid-column:span 2}}
 .isik-kart{cursor:pointer}
 .isik-kart[data-gosteriliyor] .mini{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 2px var(--yazi)}
 .geri-bildirim[data-tur=hata]{color:var(--yazi)}
@@ -286,10 +341,14 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--yazi);out
   </dl>
  </section>
 
- <section class="cam" aria-labelledby="b-nesil">
-  <h2 id="b-nesil" data-t="nesiller"></h2>
+ <section class="cam nesil-bolum" aria-labelledby="b-nesil">
+  <div class="baslik-satir"><h2 id="b-nesil" data-t="nesiller"></h2><span class="sayac" id="nesil-sayac"></span></div>
   <p class="bos" id="nesil-bos" data-t="nesilYok"></p>
-  <div class="nesil-serit" id="nesil-serit" hidden></div>
+  <div id="nesil-alan" hidden>
+   <div class="zaman"><div class="zaman-serit" id="zaman" tabindex="0"></div></div>
+   <p class="lejant" id="lejant" aria-hidden="true"></p>
+   <div class="ayrinti" id="ayrinti" aria-live="polite"></div>
+  </div>
  </section>
 
  <section class="cam" aria-labelledby="b-islem">
@@ -476,12 +535,148 @@ async function oku(){
   $("acik").textContent=sure(v.uptime_s);
   const ck=v.clock||{},iyi=ck.source==="ntp"||ck.source==="rtc";$("saat-baslik").textContent=iyi?METIN.saatKaynak[ck.source]:METIN.saat;$("saat").textContent=iyi&&ck.now?saatYaz(ck.now,ck.tz):METIN.saatKaynak.none;$("saat-dugme").hidden=!(ck.rtc&&ck.source!=="ntp");
   $("surum").textContent=`${METIN.surum} ${v.version}`;
-  const ns=v.generations||[],nk=JSON.stringify(ns.slice(0,14));$("nesil-bos").hidden=ns.length>0;$("nesil-serit").hidden=!ns.length;
-  if(nk!==nesilAnahtar){nesilAnahtar=nk;$("nesil-serit").replaceChildren(...ns.slice(0,14).map(n=>{const k=document.createElement("div");k.className="nesil";
-   const b=document.createElement("b");b.textContent=nesilTarih(n.id);const sp=document.createElement("span");sp.textContent=boyut(n.bytes);k.append(b,sp);return k}))}
+  nesilCiz(v);
   document.querySelector("[data-eslesme]").hidden=!!v.paired;
  }catch(e){sonDurum=null;$("durum-baslik").textContent=METIN.ulasilamiyor;$("durum-metin").textContent=METIN.ulasilamiyorMetin}
 }
+// --- nesiller: yatay zaman çizelgesi. Kutu yalnız sayı, kod ve kaynak adı verir; hepsi textContent ile yazılır ---
+const NM={
+ tr:{nesilSay:"%s nesil",hukum:{ok:"Tamam",warning:"Uyarı",suspect:"Şüphe",cleared:"Şüphe kaldırıldı",none:"Hüküm yok"},
+  gunluk:"Günlük",haftalik:"Haftalık",aylik:"Aylık",sonSaglam:"son sağlam",ilk:"İlk nesil",gun:"%s gün",bugun:"Bugün",once:"%s önce",
+  taze:"Taze",bayat:"Bayat",onay:{sent:"Onaylı",pending:"Bekliyor",missing:"Gitmedi"},sabit:"Sabit",iyi:"İyi",
+  boy:"Boyut",dosya:"Dosya",fark:"Önceki nesle göre",eklenen:"eklenen",silinen:"silinen",degisen:"değişen",geri:"Bu gece geri okunan",sure:"Süre",
+  tazelik:"Kaynak tazeliği",tazeHep:"Bütün kaynaklar taze",bayatKaynak:"%s: %s sa bayat",bayatGenel:"Sunucu bir kaynağın bayat olduğunu bildirdi",
+  sunucuDog:"Sunucunun kendi doğrulaması",sunucu:{yes:"Geçti",no:"Başarısız",unknown:"Yapılandırılmamış"},
+  onayBas:"Onay (ack)",onayMetin:{sent:"Sunucu aldı, %s",pending:"Gönderilemedi; bir sonraki gece yeniden denenir",missing:"Sunucuya ulaşmadı"},
+  saklama:"Saklama",sabitlendi:"sabitlendi, budanmaz",tatbikat:"Geri yükleme tatbikatı",tatbikatYok:"Bu nesil için kutuda tatbikat kaydı yok.",
+  iyiTatbikat:"Doğrulanmış iyi: tatbikat %s tarihinde geçti",iyiElle:"Elle işaretlendi, tatbikatsız (%s)",
+  bulgular:"Denetim bulguları",bulguYok:"Bulgu yok: toplu silinme, toplu değişme, değişmez dosyada değişiklik ya da bayat kaynak görülmedi.",
+  temizNot:"Şüphe kutunun başında işlem koduyla kaldırıldı.",sonradanNot:"Bu özet sonradan, kutuda saklanan listelerden çıkarıldı.",
+  eskiNot:"Bu nesil için ayrıntı henüz yok; kutu bir sonraki gece işinde çıkarır.",ileri:"Önceki nesil",geriN:"Sonraki nesil",serit:"Nesiller; yana kaydır, ok tuşlarıyla seç",
+  tum:"bütün kaynaklar",farkAnahtar:"+ eklenen · − silinen · ~ değişen dosya"},
+ en:{nesilSay:"%s generations",hukum:{ok:"OK",warning:"Warning",suspect:"Suspicion",cleared:"Suspicion cleared",none:"No verdict"},
+  gunluk:"Daily",haftalik:"Weekly",aylik:"Monthly",sonSaglam:"last sound",ilk:"First generation",gun:"%s days",bugun:"Today",once:"%s ago",
+  taze:"Fresh",bayat:"Stale",onay:{sent:"Acked",pending:"Waiting",missing:"Not sent"},sabit:"Pinned",iyi:"Good",
+  boy:"Size",dosya:"Files",fark:"Against the previous generation",eklenen:"added",silinen:"deleted",degisen:"changed",geri:"Read back that night",sure:"Took",
+  tazelik:"Source freshness",tazeHep:"All sources fresh",bayatKaynak:"%s: stale for %s h",bayatGenel:"The server reported a stale source",
+  sunucuDog:"The server's own check",sunucu:{yes:"Passed",no:"Failed",unknown:"Not configured"},
+  onayBas:"Acknowledgement",onayMetin:{sent:"Taken by the server, %s",pending:"Could not be sent; tried again next night",missing:"Never reached the server"},
+  saklama:"Retention",sabitlendi:"pinned, never pruned",tatbikat:"Restore drill",tatbikatYok:"The box has no drill record for this generation.",
+  iyiTatbikat:"Verified good: restore drill passed on %s",iyiElle:"Marked by hand, no drill (%s)",
+  bulgular:"Audit findings",bulguYok:"No findings: no mass deletion, no mass change, no change to files that never change, no stale source.",
+  temizNot:"The suspicion was cleared at the box with the operation code.",sonradanNot:"This summary was made later, from the lists the box keeps.",
+  eskiNot:"No details for this generation yet; the box makes them in its next nightly job.",ileri:"Previous generation",geriN:"Next generation",serit:"Generations; scroll sideways, choose with the arrow keys",
+  tum:"all sources",farkAnahtar:"+ added · − deleted · ~ changed files"}
+}[DIL];
+// gerekçe kodları (kutunun messages/R_* kataloğuyla aynı anlam); bilinmeyen kod olduğu gibi yazılır
+const GEREKCE={
+ tr:{server_clean_no:"sunucunun kendi doğrulaması başarısız (clean=no)",server_fresh_no:"sunucu bir kaynağın bayat olduğunu bildiriyor (fresh=no)",
+  pgb_immutable_changed:"%1 içinde değişmemesi gereken pgBackRest dosyaları değişti",pgb_delete_offday:"%1 içinde temizlik günü dışında pgBackRest dosyası silindi",
+  pgb_delete_in_label:"%1 içinde bir pgBackRest yedeğinin içinden tek tek dosya silindi",pgb_delete_mid_archive:"%1 içinde arşivin ortasından WAL segmenti silindi",
+  borg_segment_changed:"%1 içinde değişmemesi gereken borg segmentleri değişti",borg_delete_offday:"%1 içinde sıkıştırma günü dışında borg segmenti silindi",
+  restic_object_changed:"%1 içinde restic nesneleri değişti",restic_delete_offday:"%1 içinde temizlik günü dışında restic nesnesi silindi",
+  restic_name_mismatch:"%1 içinde restic nesneleri içerik özetleriyle tutmuyor",mass_delete:"%1: dosyaların yüzde %2'si silindi",mass_change:"%1: dosyaların yüzde %2'si değişti",
+  list_hash_lie:"sunucunun listesi değişmedi derken %1 dosya değişti",silent_change:"%1 dosya boyutu ve zamanı korunarak değişti",
+  stale_source:"%1 %2 gecedir hiç değişmiyor",big_transfer:"aktarım bu haftanın gününün ortancasının %1 katı",label_old:"%1 içindeki en yeni pgBackRest yedeği %2 günlük"},
+ en:{server_clean_no:"the server's own verification failed (clean=no)",server_fresh_no:"the server reports a stale source (fresh=no)",
+  pgb_immutable_changed:"pgBackRest files in %1 that never change were changed",pgb_delete_offday:"pgBackRest files in %1 were deleted outside the prune day",
+  pgb_delete_in_label:"single files were deleted inside a pgBackRest backup in %1",pgb_delete_mid_archive:"WAL segments were deleted from the middle of the archive in %1",
+  borg_segment_changed:"borg segments in %1 that never change were changed",borg_delete_offday:"borg segments in %1 were deleted outside the compact day",
+  restic_object_changed:"restic objects in %1 were changed",restic_delete_offday:"restic objects in %1 were deleted outside the prune day",
+  restic_name_mismatch:"restic objects in %1 do not match their content hash",mass_delete:"%1: %2 percent of the files were deleted",mass_change:"%1: %2 percent of the files were changed",
+  list_hash_lie:"%1 files changed while the server's list said they did not",silent_change:"%1 files changed with size and time kept",
+  stale_source:"%1 has not changed for %2 nights",big_transfer:"the transfer was %1 times the median of this weekday",label_old:"the newest pgBackRest backup in %1 is %2 days old"}
+}[DIL];
+function gerekce(kod){const [k,a,b]=kod.split("/"),s=GEREKCE[k];if(!s)return kod;const arg=x=>x==="ALL"?NM.tum:(x??"");return s.replace("%1",arg(a)).replace("%2",arg(b))}
+const IKON={taze:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',onay:'<path d="M5 12.5l4.5 4.5L19 7"/>',bekle:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l2.5 1.5"/>',
+ sabit:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',iyi:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',uyari:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'};
+const yerel=DIL==="tr"?"tr-TR":"en-GB";
+const nesilAn=id=>Date.UTC(+id.slice(0,4),+id.slice(5,7)-1,+id.slice(8,10),+id.slice(11,13),+id.slice(14,16))/1000;
+const gunYaz=t=>new Date(t*1000).toLocaleDateString(yerel,{day:"numeric",month:"short"});
+const saatKisa=t=>new Date(t*1000).toLocaleTimeString(yerel,{hour:"2-digit",minute:"2-digit"});
+const uzunTarih=t=>new Date(t*1000).toLocaleString(yerel,{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const tam=n=>n.toLocaleString(yerel);
+const isaretli=n=>n>0?`+${tam(n)}`:n<0?`−${tam(-n)}`:"0";
+function boyutFark(b){if(b==null)return null;const s=b>0?"+":b<0?"−":"±";return s+boyut(Math.abs(b))}
+function el(ad,sinif,metin){const e=document.createElement(ad);if(sinif)e.className=sinif;if(metin!=null)e.textContent=metin;return e}
+function isaret(ikon,metin,ton){const s=el("span","isaret");if(ton)s.dataset.ton=ton;s.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[ikon]}</svg>`;s.append(metin);return s}
+function hukumAnahtar(n){return n.verdict==="suspect"&&n.cleared?"cleared":n.verdict||"none"}
+function sinif(n){const u=n.monthly?NM.aylik:NM.haftalik;return !n.long?NM.gunluk:n.daily?`${NM.gunluk} + ${u.toLocaleLowerCase(yerel)}`:u}
+function sinifKisa(n){return n.long?(n.monthly?NM.aylik:NM.haftalik):NM.gunluk}   // çizelgede dar yer: haftalık / aylık kopyası olan günlük, kopyanın adıyla
+let seciliNesil=null,seritSonda=true;
+function nesilCiz(v){
+ const ns=(v.generations||[]).slice().sort((a,b)=>a.id<b.id?-1:1);
+ $("nesil-bos").hidden=ns.length>0;$("nesil-alan").hidden=!ns.length;
+ $("nesil-sayac").textContent=ns.length?NM.nesilSay.replace("%s",ns.length):"";
+ if(!ns.length)return;
+ const simdi=Math.floor(Date.now()/1000),anahtar=JSON.stringify([ns,v.last_sound,Math.floor(simdi/600)]);
+ if(!ns.some(n=>n.id===seciliNesil))seciliNesil=ns[ns.length-1].id;
+ if(anahtar===nesilAnahtar)return;nesilAnahtar=anahtar;
+ const z=$("zaman"),sol=z.scrollLeft,parca=[];
+ ns.forEach((n,i)=>{
+  if(i){const ara=nesilAn(n.id)-nesilAn(ns[i-1].id);if(ara>1.5*86400){const a=el("span","aralik");a.setAttribute("aria-hidden","true");
+   a.append(el("span"),el("span","ray"),el("small",null,NM.gun.replace("%s",Math.round(ara/86400))));parca.push(a)}}
+  const t=nesilAn(n.id),d=el("button","dugum");d.type="button";d.dataset.id=n.id;d.dataset.hukum=n.verdict||"none";
+  if(n.cleared&&n.verdict==="suspect")d.toggleAttribute("data-temiz",true);if(n.id===v.last_sound)d.toggleAttribute("data-son",true);
+  const ust=el("span","tarih");ust.append(el("b",null,gunYaz(t)),el("small",null,`${saatKisa(t)} · ${sinifKisa(n)}`));
+  const ray=el("span","ray");ray.append(el("i"));
+  const k=el("span","kart");k.append(el("span","boy",n.total!=null?boyut(n.total):"—"));
+  const f=el("span","fark");
+  if(n.added!=null){if(n.prev){f.append(el("span",null,boyutFark(n.delta)??"—"),el("span",null,`+${tam(n.added)} −${tam(n.deleted)} ~${tam(n.changed)}`))}else f.append(el("span",null,NM.ilk))}
+  else f.append(el("span",null,"—"));
+  k.append(f);
+  const is=el("span","isaretler");
+  if(n.fresh!=null)is.append(n.fresh?isaret("taze",NM.taze):isaret("uyari",NM.bayat,"uyari"));
+  if(n.ack)is.append(n.ack.state==="sent"?isaret("onay",NM.onay.sent):n.ack.state==="pending"?isaret("bekle",NM.onay.pending):isaret("uyari",NM.onay.missing,"uyari"));
+  if(n.pinned)is.append(isaret("sabit",NM.sabit,"guclu"));
+  if(n.good)is.append(isaret("iyi",NM.iyi,"guclu"));
+  if(is.childNodes.length)k.append(is);
+  d.append(ust,ray,k);
+  d.setAttribute("aria-label",`${uzunTarih(t)}, ${sinif(n)}, ${NM.hukum[hukumAnahtar(n)]}${n.total!=null?", "+boyut(n.total):""}`);
+  d.setAttribute("aria-pressed",String(n.id===seciliNesil));d.tabIndex=n.id===seciliNesil?0:-1;
+  d.addEventListener("click",()=>nesilSec(n.id,v));parca.push(d)});
+ const b=el("span","bugun");const bu=el("span","tarih");bu.append(el("span","bugun-hap",NM.bugun));
+ b.append(bu,el("span","ray"),el("small",null,NM.once.replace("%s",sure(Math.max(0,simdi-nesilAn(ns[ns.length-1].id))))));parca.push(b);
+ z.replaceChildren(...parca);z.setAttribute("aria-label",NM.serit);
+ z.scrollLeft=seritSonda?z.scrollWidth:sol;
+ if(!$("lejant").firstChild){$("lejant").replaceChildren(...[["yesil","ok"],["sari","warning"],["kirmizi","suspect"],[null,"cleared"]].map(([r,h])=>{
+  const s=el("span");const i=el("i",r?null:"temiz");if(r)i.style.setProperty("--r",`var(--${r})`);s.append(i,NM.hukum[h]);return s}),
+  (()=>{const s=el("span");s.append(el("i","son"),NM.sonSaglam);return s})(),el("span",null,NM.farkAnahtar))}
+ ayrintiCiz(ns.find(n=>n.id===seciliNesil),v);
+}
+function nesilSec(id,v,odak){seciliNesil=id;const z=$("zaman");
+ z.querySelectorAll(".dugum").forEach(d=>{const s=d.dataset.id===id;d.setAttribute("aria-pressed",String(s));d.tabIndex=s?0:-1;if(s){if(odak)d.focus();d.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"})}});
+ const n=(v.generations||[]).find(x=>x.id===id);if(n)ayrintiCiz(n,v)}
+function satir(dt,dd,genis){const d=el("div",genis?"genis":null);d.append(el("dt",null,dt));const x=el("dd");if(dd instanceof Node)x.append(dd);else x.textContent=dd;d.append(x);return d}
+function ayrintiCiz(n,v){const a=$("ayrinti");if(!n){a.replaceChildren();return}
+ const t=nesilAn(n.id),hk=hukumAnahtar(n);
+ const ust=el("div","ayrinti-ust"),sol=el("div");sol.append(el("p","ayrinti-baslik",uzunTarih(t)),el("p","ayrinti-alt",[sinif(n),n.id===v.last_sound?NM.sonSaglam:null].filter(Boolean).join(" · ")),el("p","ayrinti-kimlik",n.id));
+ const h=el("span","hukum");h.dataset.h=hk;if(hk==="cleared")h.toggleAttribute("data-temiz",true);
+ h.style.setProperty("--renk",{ok:"var(--yesil)",warning:"var(--sari)",suspect:"var(--kirmizi)"}[n.verdict]||"");h.append(el("b"),NM.hukum[hk]);ust.append(sol,h);
+ const dl=el("dl","olcu");
+ const fk=n.added==null?"—":!n.prev?NM.ilk:`${boyutFark(n.delta)??"—"} · ${isaretli(n.added)} ${NM.eklenen}, ${tam(n.deleted)} ${NM.silinen}, ${tam(n.changed)} ${NM.degisen}`;
+ const tz=n.fresh==null?"—":n.fresh?NM.tazeHep:(n.stale||[]).length?n.stale.map(s=>NM.bayatKaynak.replace("%s",s.name).replace("%s",s.h)).join("; "):NM.bayatGenel;
+ const tb=n.good?(n.good.how==="drill"?NM.iyiTatbikat:NM.iyiElle).replace("%s",n.good.at?uzunTarih(n.good.at):"—"):NM.tatbikatYok;
+ dl.append(satir(NM.boy,n.total!=null?boyut(n.total):"—"),satir(NM.dosya,n.files!=null?tam(n.files):"—"),
+  satir(NM.saklama,[sinif(n),n.pinned?NM.sabitlendi:null].filter(Boolean).join(", ")),satir(NM.sure,n.seconds!=null?sure(n.seconds):"—"),
+  satir(NM.fark,fk,true),satir(NM.geri,n.read_files!=null?`${tam(n.read_files)} · ${boyut(n.bytes)}`:"—",true),
+  satir(NM.tazelik,tz,true),satir(NM.sunucuDog,n.server_check?NM.sunucu[n.server_check]:"—",true),
+  satir(NM.onayBas,n.ack?NM.onayMetin[n.ack.state].replace("%s",n.ack.at?anYaz(n.ack.at):""):"—",true));
+ dl.append(satir(NM.tatbikat,tb,true));
+ const bas=el("h3",null,NM.bulgular),ul=el("ul","liste bulgular");
+ const kalem=(r,kod)=>{const li=el("li");const d=el("span","nokta");d.style.setProperty("--renk",`var(--${r})`);li.append(d,el("span",null,gerekce(kod)));return li};
+ (n.suspect||[]).forEach(k=>ul.append(kalem("kirmizi",k)));(n.warn||[]).forEach(k=>ul.append(kalem("sari",k)));
+ const parca=[ust,dl,bas];
+ if(n.verdict==null)parca.push(el("p","bos",NM.eskiNot));else if(ul.childNodes.length)parca.push(ul);else parca.push(el("p","bos",NM.bulguYok));
+ if(hk==="cleared")parca.push(el("p","bos",NM.temizNot));
+ if(n.summary==="later")parca.push(el("p","bos",NM.sonradanNot));
+ a.replaceChildren(...parca)}
+(function zamanKlavye(){const z=$("zaman");
+ z.addEventListener("scroll",()=>{seritSonda=z.scrollLeft+z.clientWidth>=z.scrollWidth-8},{passive:true});
+ z.addEventListener("keydown",e=>{const ds=[...z.querySelectorAll(".dugum")];if(!ds.length||!sonDurum)return;
+  let i=ds.findIndex(d=>d.dataset.id===seciliNesil);
+  if(e.key==="ArrowLeft")i=Math.max(0,i-1);else if(e.key==="ArrowRight")i=Math.min(ds.length-1,i+1);else if(e.key==="Home")i=0;else if(e.key==="End")i=ds.length-1;else return;
+  e.preventDefault();nesilSec(ds[i].dataset.id,sonDurum,true)})})();
 async function gonder(yol,veri){const r=await fetch(yol,{method:"POST",headers:{"Content-Type":"application/json","X-Purser":"1"},body:JSON.stringify(veri),cache:"no-store"});
  let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,...j}}
 // ışık şeridi: [ad, anlam] (tr / en), renk, ikinci renk, desen, yanan LED'ler (boş = hepsi)

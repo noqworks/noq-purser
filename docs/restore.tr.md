@@ -89,5 +89,6 @@ denetim/meta/<kimlik>        bayt= dosya= sure= uyari= suphe=
 denetim/supheli/<kimlik>     şüpheli neslin neden kodları
 denetim/temiz/<kimlik>       şüphe kutunun başında kaldırıldı
 denetim/pin/<kimlik>         sabitlenmiş
+denetim/ozet/<kimlik>        kutu sayfası için özet: boyutlar ve sayılar (yol yok)
 hazirlik                     hazırlık alanı (yarım olabilir; asla buradan geri yükleme yapmayın)
 ```

@@ -46,10 +46,12 @@ frozen_names() {
   # --- disk (LUKS mapper, btrfs layout) ---
   MAP=purser
   GEN_DIR=$MNT/nesil                  # published generations: gen-<id> (daily), uzun-<id> (long retention)
-  AUDIT=$MNT/denetim                  # audit area: liste/ meta/ supheli/ temiz/ pin/
+  AUDIT=$MNT/denetim                  # audit area: liste/ meta/ supheli/ temiz/ pin/ ozet/
   STAGING=$MNT/hazirlik               # writable snapshot the sync writes into
   LONG_TMP=$GEN_DIR/.uzun-yapim       # long-retention cut under construction
   META_BYTES=bayt META_FILES=dosya META_SECONDS=sure META_WARN=uyari META_SUSPECT=suphe
+  # --- disk, added in 1.2: what the page's timeline shows about each generation ---
+  SUMMARY=$AUDIT/ozet                 # ozet/<id>: toplam= toplam_dosya= eklenen= silinen= degisen= fark= onceki= taze= sunucu= bayat= kaynak=
   # --- SD card ---
   SECRETS=/etc/purser/sirlar
   INCOMING=/var/lib/purser-gelen
@@ -61,7 +63,7 @@ frozen_names() {
   ST_SUSPECT_FLAG=$STATE/supheli-var
   ST_LAST_LIST=$STATE/son.list
   ST_TRANSFER_HISTORY=$STATE/aktarim.gecmis # "<id> <weekday> <bytes>"
-  ST_GENERATIONS=$STATE/nesiller            # "<id> <gunluk|uzun> <bytes>": published generations on the disk
+  ST_GENERATIONS=$STATE/nesiller            # "<id> <gunluk|uzun> <bytes> [key=value ...]": published generations on the disk
   ST_STALE_PREFIX=$STATE/bayat-             # bayat-<source dir>: nights without change
   ST_MARK=$STATE/t0
   ST_VERIFY_SET=$STATE/dogrula
@@ -81,6 +83,8 @@ frozen_names() {
   ST_USB_PORT=$STATE/usb.port
   ST_SUSPECT_REASONS=$STATE/suspect.reasons   # reason codes of the first uncleared suspect
   ST_CLOCK_SENT=$STATE/clock.sent
+  # --- SD card, added in 1.2 ---
+  ST_ACKS=$STATE/onaylar                      # "<id> <verdict> <epoch>": acks the server took
   ID_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}Z$'
 }
 

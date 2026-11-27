@@ -96,7 +96,7 @@ disk_prepare_unattended() {
   install -d -m 0755 "$MNT"
   mount -o noatime "$MAPPER_DIR/$MAP" "$MNT"
   install -d -m 0755 "$GEN_DIR" "$AUDIT"
-  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin"
+  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin" "$AUDIT/ozet"
   disk_close || true
   setup_mark disk new; setup_mark prepare_disk ""
   log "first boot: disk prepared"
@@ -276,7 +276,7 @@ disk_new() {   # interactive; erases the chosen disk
   conf_set LUKS_UUID "$(cryptsetup luksUUID "$dev")"
   install -d -m 0755 "$MNT"; mount -o noatime "$MAPPER_DIR/$MAP" "$MNT"
   install -d -m 0755 "$GEN_DIR" "$AUDIT"
-  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin"
+  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin" "$AUDIT/ozet"
   disk_close || true
   setup_mark disk new
   say "$(msg I_DISK_READY "$SECRETS/luks-baslik.img")"
@@ -466,6 +466,7 @@ cmd_clear() {   # clear <id>
         cp "$ST_LAST_PUBLISHED" "$ST_LAST_SOUND" 2>/dev/null || true
       else uncleared_suspects | LC_ALL=C sort | head -1 > "$ST_SUSPECT_FLAG"; fi
       suspect_state_sync
+      generations_record
       notify cleared default N_CLEARED "$id"
     else say "$(msg E_ABORTED)"; fi
   else say "$(msg E_NOT_SUSPECT "$id")"; fi
@@ -478,7 +479,7 @@ cmd_pin() {   # pin <id>
   valid_id "$id" || { say "$(msg E_USAGE_ID pin)" >&2; return 2; }
   code_require || return 1
   take_lock; disk_open || return 1
-  if [ -d "$GEN_DIR/gen-$id" ] || [ -d "$GEN_DIR/uzun-$id" ]; then : > "$AUDIT/pin/$id"; say "$(msg I_PINNED "$id")"
+  if [ -d "$GEN_DIR/gen-$id" ] || [ -d "$GEN_DIR/uzun-$id" ]; then : > "$AUDIT/pin/$id"; generations_record; say "$(msg I_PINNED "$id")"
   else say "$(msg E_NO_GENERATION "$id")"; fi
   disk_close || true
 }

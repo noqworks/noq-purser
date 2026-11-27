@@ -16,7 +16,15 @@ send_pending_ack() {
   p=$(cat "$ST_PENDING_ACK" 2>/dev/null || true)
   [ -n "$p" ] || return 0
   # shellcheck disable=SC2086  # "<id> <verdict>"
-  if [[ $p =~ ^[0-9TZ-]+( (tamam|uyari|supheli))?$ ]] && remote ack $p >/dev/null; then rm -f "$ST_PENDING_ACK"; fi
+  if [[ $p =~ ^[0-9TZ-]+( (tamam|uyari|supheli))?$ ]] && remote ack $p >/dev/null; then ack_record $p; rm -f "$ST_PENDING_ACK"; fi
+}
+
+# The acks the server took, one line each ("<id> <verdict> <epoch>"), for the page's timeline.
+# Kept on the SD card: the ack is sent after the disk is locked.
+ack_record() {   # ack_record <id> [verdict]
+  valid_id "$1" || return 0
+  { tail -n 199 "$ST_ACKS" 2>/dev/null || true; printf '%s %s %s\n' "$1" "${2:-tamam}" "$(now)"; } > "$ST_ACKS.new"
+  chmod 0644 "$ST_ACKS.new"; mv -f "$ST_ACKS.new" "$ST_ACKS"
 }
 
 # Ask for the newest published generation until the end of the polling interval.
@@ -209,7 +217,47 @@ transfer_and_verify() {   # <id> <last published> <work dir> <start>
        NR == FNR { if (!/^#/) a[substr($0, 67)] = substr($0, 1, 64); next }
        /^# / { print; next }
        { p = substr($0, 67); if (p in lie) print a[p] "  " p; else print }' "$w/actual" "$w/list" > "$w/stored.list"
-  publish "$id" "$w" "$start"
+  publish "$id" "$w" "$start" "$last" "$prev"
+}
+
+# What the page's timeline shows about a generation besides its audit record (meta): total size
+# and file count, the difference to the generation published before it, and what the server's
+# list said about its sources. Counts and source names only, never a path. Written at publish
+# time (origin "gece"); generations published before 1.2 get one from their stored lists
+# (origin "sonradan", summary_backfill).
+tree_size() {   # tree_size <dir> -> "<bytes> <files>"
+  ( cd "$1" && find -P . -xdev -type f -printf '%s\n' ) | awk '{ b += $1; n++ } END { printf "%.0f %d\n", b, n }'
+}
+list_header() { sed -n "s/^# $2=//p" "$1" | head -1; }   # list_header <list> <key>
+
+summary_lines() {   # summary_lines <tree> <list> <previous id|""> <previous list|/dev/null> <origin>
+  local tree=$1 list=$2 prev=$3 plist=$4 origin=$5 d bytes files pb v
+  read -r bytes files < <(tree_size "$tree")
+  printf 'toplam=%s\ntoplam_dosya=%s\n' "$bytes" "$files"
+  [ -n "$prev" ] && printf 'onceki=%s\n' "$prev"
+  # without the previous list (removed by hand) the counts would read as "everything added"
+  if [ -z "$prev" ] || [ -f "$plist" ]; then
+    if [ -s "$plist" ]; then
+      install -d -m 0755 "$RUN_DIR"
+      d=$(mktemp -d "$RUN_DIR/ozet.XXXXXX") || { printf 'kaynak=%s\n' "$origin"; return 0; }   # a summary never stops a night
+      list_diff "$plist" "$list" "$d"
+      printf 'eklenen=%s\nsilinen=%s\ndegisen=%s\n' "$(count "$d/added")" "$(count "$d/deleted")" "$(count "$d/changed")"
+      rm -rf "$d"
+    else   # first generation (list_diff's NR == FNR cannot tell an empty first file from the second)
+      printf 'eklenen=%s\nsilinen=0\ndegisen=0\n' "$(awk '!/^# / { n++ } END { print n + 0 }' "$list")"
+    fi
+  fi
+  if [ -n "$prev" ]; then
+    pb=$(kv_get "$SUMMARY/$prev" toplam)
+    if ! [[ $pb =~ ^[0-9]+$ ]] && [ -d "$GEN_DIR/gen-$prev" ]; then read -r pb _ < <(tree_size "$GEN_DIR/gen-$prev"); fi
+    if [[ $pb =~ ^[0-9]+$ ]]; then printf 'fark=%s\n' "$(( bytes - pb ))"; fi
+  fi
+  v=$(list_header "$list" fresh); [[ $v =~ ^(yes|no)$ ]] && printf 'taze=%s\n' "$v"
+  v=$(list_header "$list" clean); [[ $v =~ ^(yes|no|unknown)$ ]] && printf 'sunucu=%s\n' "$v"
+  # the "<source> stale <N>h" parts of the server's note (written in its own alphabet A-Za-z0-9:._;, -)
+  list_header "$list" note | tr ';' '\n' \
+    | sed -n 's/^ *\([A-Za-z0-9._+-]\{1,64\}\) stale \([0-9]\{1,6\}\)h *$/bayat=\1\/\2/p' | head -20
+  printf 'kaynak=%s\n' "$origin"
 }
 
 # Read-back progress kept across windows, one line per file of the staging area read back in an
@@ -269,14 +317,16 @@ abort_window() {   # abort_window <result> <id> <message key> [args]
 # Publish order survives a power cut: audit files are written as .pending first, then the
 # read-only snapshot, then the audit files are renamed. A generation without audit files is
 # finished from the .pending files or removed.
-publish() {   # <id> <work dir> <start>
-  local id=$1 w=$2 start=$3 r
+publish() {   # <id> <work dir> <start> <last published id|""> <its stored list|/dev/null>
+  local id=$1 w=$2 start=$3 last=${4:-} prev=${5:-/dev/null} r
   {
     printf '%s=%s\n%s=%s\n%s=%s\n' "$META_BYTES" "$BYTES" "$META_FILES" "$(count "$w/verify")" "$META_SECONDS" "$(( $(now) - start ))"
     for r in "${WARN[@]}"; do printf '%s=%s\n' "$META_WARN" "$r"; done
     for r in "${SUSPECT[@]}"; do printf '%s=%s\n' "$META_SUSPECT" "$r"; done
   } > "$AUDIT/meta/.$id.pending"
   cp "$w/stored.list" "$AUDIT/liste/.$id.list.pending"
+  install -d -m 0700 "$SUMMARY"
+  summary_lines "$STAGING" "$w/stored.list" "$last" "$prev" gece > "$SUMMARY/.$id.pending"
   if [ ${#SUSPECT[@]} -gt 0 ]; then printf '%s\n' "${SUSPECT[@]}" > "$AUDIT/supheli/.$id.pending"; fi
   sync
   btrfs -q subvolume snapshot -r "$STAGING" "$GEN_DIR/gen-$id"
@@ -290,6 +340,7 @@ publish_recover() {   # finish renaming the audit files of a published generatio
   local id=$1
   [ -e "$AUDIT/liste/.$id.list.pending" ] && mv -f "$AUDIT/liste/.$id.list.pending" "$AUDIT/liste/$id.list"
   [ -e "$AUDIT/supheli/.$id.pending" ] && mv -f "$AUDIT/supheli/.$id.pending" "$AUDIT/supheli/$id"
+  [ -e "$SUMMARY/.$id.pending" ] && mv -f "$SUMMARY/.$id.pending" "$SUMMARY/$id"
   [ -e "$AUDIT/meta/.$id.pending" ] && mv -f "$AUDIT/meta/.$id.pending" "$AUDIT/meta/$id"
   if [ -d "$GEN_DIR/gen-$id" ] && [ ! -s "$AUDIT/meta/$id" ]; then
     log "gen-$id has no audit record; removing it so it is taken again"
@@ -328,7 +379,7 @@ finish() {   # <id> <start>
   else rm -f "$ST_SUSPECT_FLAG"; kv_set "$ST_MAINT" paused_since ""; echo "$id" > "$ST_LAST_SOUND"; fi
   [ -n "$warn" ] && verdict=uyari
   [ -n "$suspect" ] && verdict=supheli
-  remote ack "$id" "$verdict" >/dev/null 2>&1 || echo "$id $verdict" > "$ST_PENDING_ACK"
+  if remote ack "$id" "$verdict" >/dev/null 2>&1; then ack_record "$id" "$verdict"; else echo "$id $verdict" > "$ST_PENDING_ACK"; fi
   gb=$(human_gb "$bytes"); min=$(( ( $(now) - start + 59 ) / 60 ))
   local tail_key=N_TAIL_NONE
   [ $closed = 1 ] && tail_key=N_TAIL_DISK_LOCKED

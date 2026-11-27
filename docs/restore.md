@@ -91,5 +91,6 @@ denetim/meta/<id>        bayt= dosya= sure= uyari= suphe=
 denetim/supheli/<id>     reason codes of a suspect generation
 denetim/temiz/<id>       the suspect was cleared at the box
 denetim/pin/<id>         pinned
+denetim/ozet/<id>        summary for the box page: sizes and counts (no paths)
 hazirlik                 staging (may be half-filled; never restore from it)
 ```

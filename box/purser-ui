@@ -113,19 +113,74 @@ def hardware():
     return _hw["v"]
 
 
+NUM_RE = re.compile(r"^[0-9]{1,18}$")
+SIGNED_RE = re.compile(r"^-?[0-9]{1,18}$")
+REASON_RE = re.compile(r"^[a-z_]{1,40}(/[A-Za-z0-9._+-]{1,64}){0,2}$")
+STALE_RE = re.compile(r"^([A-Za-z0-9._+-]{1,64})/([0-9]{1,6})$")
+# key in the state file -> (key on the page, check)
+FIELDS = {
+    "toplam": ("total", NUM_RE), "toplam_dosya": ("files", NUM_RE), "eklenen": ("added", NUM_RE),
+    "silinen": ("deleted", NUM_RE), "degisen": ("changed", NUM_RE), "fark": ("delta", SIGNED_RE),
+    "geri": ("read_files", NUM_RE), "sure": ("seconds", NUM_RE),
+}
+ENUMS = {"hukum": ("verdict", {"tamam": "ok", "uyari": "warning", "supheli": "suspect"}),
+         "taze": ("fresh", {"yes": True, "no": False}),
+         "sunucu": ("server_check", {"yes": "yes", "no": "no", "unknown": "unknown"}),
+         "kaynak": ("summary", {"gece": "night", "sonradan": "later"})}
+FLAGS = {"temiz": "cleared", "pin": "pinned", "aylik": "monthly"}
+
+
+def acks():
+    """Acks the server took (state file "onaylar": "<id> <verdict> <epoch>") and the one still waiting."""
+    sent = {}
+    for line in read(os.path.join(STATE, "onaylar")).splitlines():
+        p = line.split()
+        if len(p) == 3 and ID_RE.match(p[0]) and p[2].isdigit():
+            sent[p[0]] = int(p[2])
+    p = read(os.path.join(STATE, "bekleyen-ack")).split()
+    pending = p[0] if p and ID_RE.match(p[0]) else None
+    return sent, pending
+
+
 def generations():
-    """Published generations (state file "nesiller", written by the core while the disk is open).
-    A daily generation that also has a long-retention copy is listed once, with long=True."""
-    rows, uzun = {}, set()
+    """Published generations (state file "nesiller", written by the core while the disk is open),
+    oldest first. A daily generation that also has a long-retention copy is listed once, with long=True.
+    Only counts, codes and source names reach the page; every value is checked against a fixed form."""
+    rows = {}
     for line in read(os.path.join(STATE, "nesiller")).splitlines():
         p = line.split()
-        if len(p) >= 3 and ID_RE.match(p[0]) and p[2].isdigit():
-            if p[1] == "uzun":
-                uzun.add(p[0])
-            rows.setdefault(p[0], {"id": p[0], "bytes": int(p[2])})
-    for i in uzun:
-        rows[i]["long"] = True
-    return [rows[k] for k in sorted(rows, reverse=True)][:30]
+        if len(p) < 3 or not ID_RE.match(p[0]) or not p[2].isdigit() or p[1] not in ("gunluk", "uzun"):
+            continue
+        r = rows.setdefault(p[0], {"id": p[0], "bytes": int(p[2]), "warn": [], "suspect": [], "stale": []})
+        r["long" if p[1] == "uzun" else "daily"] = True
+        for kv_ in p[3:200]:
+            k, _, v = kv_.partition("=")
+            if k in FIELDS and FIELDS[k][1].match(v):
+                r[FIELDS[k][0]] = int(v)
+            elif k in ENUMS and v in ENUMS[k][1]:
+                r[ENUMS[k][0]] = ENUMS[k][1][v]
+            elif k in FLAGS and v == "1":
+                r[FLAGS[k]] = True
+            elif k == "onceki" and ID_RE.match(v):
+                r["prev"] = v
+            elif k in ("uyari", "suphe") and REASON_RE.match(v):
+                lst = r["warn" if k == "uyari" else "suspect"]
+                if v not in lst and len(lst) < 20:
+                    lst.append(v)
+            elif k == "bayat":
+                m = STALE_RE.match(v)
+                if m and len(r["stale"]) < 20:
+                    r["stale"].append({"name": m.group(1), "h": int(m.group(2))})
+    sent, pending = acks()
+    first = min(sent) if sent else None
+    for i, r in rows.items():
+        if i in sent:
+            r["ack"] = {"state": "sent", "at": sent[i]}
+        elif i == pending:
+            r["ack"] = {"state": "pending"}
+        elif first and i >= first:              # published after acks were first recorded, never taken
+            r["ack"] = {"state": "missing"}
+    return [rows[k] for k in sorted(rows)][-200:]
 
 
 def disk_usage(c):

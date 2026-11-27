@@ -1,5 +1,47 @@
 # Changelog / Değişiklikler
 
+## Unreleased / Yayımlanmadı
+
+### English
+
+- **Generations as a horizontal timeline on the box page.** The newest is on the right with a "today" mark after
+  it; gaps between nights are drawn. Each generation shows its date and time, size, the difference to the previous
+  generation (files added / deleted / changed, size change), the verdict in the light's colours (green OK, yellow
+  warning, red suspicion; a red ring once the suspicion was cleared at the box), source freshness, whether the
+  server took the acknowledgement, and whether it is pinned. The chosen generation opens below: audit findings in
+  words, files read back, time taken, the server's own check (`clean=`), retention class and restore drill
+  (the box keeps no drill record yet: shown as such). Phone and wide screen, light and dark, Turkish and English.
+- **The box records what the timeline needs.** At publish time a summary is written next to the audit record
+  (`denetim/ozet/<id>`: total bytes and files, added / deleted / changed against the previous generation, size
+  change, freshness and the server's check from its list, stale sources from its note). Counts and source names
+  only; no path. Generations published before this release get one later from the lists the box keeps
+  (at most 8 per window). The acks the server took are kept on the SD card (`onaylar`). `nesiller` carries these
+  as `key=value` fields after its three old ones. Pin and clear at the box refresh the list at once.
+- The page lists every generation on the disk (before: the 14 newest), oldest first.
+- Tests: the summary against an independent count of the stored lists and trees, the ack taken / waiting / sent
+  next night, pin refreshing the list, the later summary equal to the night's, the page's parser on old, new and
+  hostile lines, an adopted disk's generations summarised later.
+
+### Türkçe
+
+- **Kutu sayfasında nesiller yatay zaman çizelgesi.** En yeni sağda, ardından "bugün" işareti; geceler arasındaki
+  boşluklar çizilir. Her nesilde tarih ve saat, boyut, önceki nesle göre fark (eklenen / silinen / değişen dosya,
+  boyut farkı), ışığın renkleriyle hüküm (yeşil tamam, sarı uyarı, kırmızı şüphe; şüphe kutunun başında
+  kaldırıldıysa kırmızı halka), kaynak tazeliği, sunucunun onayı alıp almadığı ve sabitlenip sabitlenmediği
+  görünür. Seçilen neslin ayrıntısı altta açılır: denetim bulguları sözle, geri okunan dosyalar, süre, sunucunun
+  kendi doğrulaması (`clean=`), saklama sınıfı ve geri yükleme tatbikatı (kutu henüz tatbikat kaydı tutmuyor; öyle
+  yazılır). Telefon ve geniş ekran, açık ve koyu, Türkçe ve İngilizce.
+- **Kutu, çizelgenin gerektirdiğini kaydeder.** Yayın anında denetim kaydının yanına özet yazılır
+  (`denetim/ozet/<kimlik>`: toplam bayt ve dosya, önceki nesle göre eklenen / silinen / değişen, boyut farkı,
+  sunucunun listesindeki tazelik ve doğrulama, notundaki bayat kaynaklar). Yalnız sayı ve kaynak adı; yol yok. Bu
+  sürümden önce yayımlanmış nesillerin özeti sonradan, kutunun sakladığı listelerden çıkarılır (pencere başına en
+  çok 8). Sunucunun aldığı onaylar SD kartta tutulur (`onaylar`). `nesiller` bunları eski üç alanından sonra
+  `anahtar=değer` olarak taşır. Kutunun başında sabitleme ve şüpheyi kaldırma listeyi hemen yeniler.
+- Sayfa diskteki bütün nesilleri, eskiden yeniye listeler (önceden: en yeni 14).
+- Sınamalar: özet, saklanan listelerin ve ağaçların bağımsız sayımına karşı; onay alındı / bekliyor / ertesi gece
+  gitti; sabitleme listeyi yeniler; sonradan çıkarılan özet gecenin özetiyle aynı; sayfanın ayrıştırıcısı eski, yeni
+  ve kötü niyetli satırlarda; devralınan diskin nesilleri sonradan özetlenir.
+
 ## 1.1.1 — 2026-11-24
 
 ### English

@@ -71,7 +71,7 @@ disk_open() {
   mountpoint -q "$MNT" || mount -o noatime "$MAPPER_DIR/$MAP" "$MNT"
   install -d -m 0755 "$GEN_DIR" "$AUDIT"
   disk_mark_usb
-  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin"
+  install -d -m 0700 "$AUDIT/liste" "$AUDIT/meta" "$AUDIT/supheli" "$AUDIT/temiz" "$AUDIT/pin" "$AUDIT/ozet"
   disk_usage_record
 }
 
@@ -96,20 +96,61 @@ disk_usage_record() {
 }
 
 # Published generations as the page shows them. The disk is locked most of the time, so the list is
-# written while it is open (after publish and retention). The transfer history is not this list: it
-# skips the first generation and keeps ids that retention already removed.
+# written while it is open (after publish and retention, and after pin / clear at the box). The
+# transfer history is not this list: it skips the first generation and keeps ids that retention
+# already removed. A line: "<id> <gunluk|uzun> <bytes read back> key=value ...", the keys from the
+# audit record (meta, verdict, reason codes), the box's marks (temiz, pin) and the summary (ozet/).
 generations_record() {
-  local d id kind b t
+  local d id kind b t monthly
+  summary_backfill || true
+  monthly=$(monthly_picks)
   t=$(mktemp "$ST_GENERATIONS.XXXXXX")
   for d in "$GEN_DIR"/gen-* "$GEN_DIR"/uzun-*; do
     [ -d "$d" ] || continue
     id=${d##*/}; kind=gunluk
     case $id in uzun-*) kind=uzun ;; esac
     id=${id#*-}
+    valid_id "$id" || continue
     b=$(kv_get "$AUDIT/meta/$id" "$META_BYTES"); b=$(LC_ALL=C printf %.0f "${b:-0}" 2>/dev/null) || b=0   # awk sums may be 7.05e+11
-    printf '%s %s %s\n' "$id" "$kind" "${b:-0}"
+    printf '%s %s %s%s\n' "$id" "$kind" "${b:-0}" "$(generation_fields "$id" "$kind" "$monthly")"
   done | sort > "$t"
   chmod 0644 "$t"; mv -f "$t" "$ST_GENERATIONS"
+}
+
+generation_fields() {   # generation_fields <id> <kind> <monthly picks> -> " key=value ..." (one line)
+  local id=$1 m=$AUDIT/meta/$1 verdict=tamam v
+  grep -q "^$META_WARN=." "$m" 2>/dev/null && verdict=uyari
+  grep -q "^$META_SUSPECT=." "$m" 2>/dev/null && verdict=supheli
+  printf ' hukum=%s' "$verdict"
+  [ -e "$AUDIT/temiz/$id" ] && printf ' temiz=1'
+  [ -e "$AUDIT/pin/$id" ] && printf ' pin=1'
+  if [ "$2" = uzun ] && grep -qx "uzun-$id" <<< "$3"; then printf ' aylik=1'; fi
+  v=$(kv_get "$m" "$META_FILES"); [[ $v =~ ^[0-9]+$ ]] && printf ' geri=%s' "$v"
+  v=$(kv_get "$m" "$META_SECONDS"); [[ $v =~ ^[0-9]+$ ]] && printf ' sure=%s' "$v"
+  # reason codes ("code/arg/arg") and the summary; one token each, in a fixed alphabet
+  { sed -n "s/^\($META_WARN\|$META_SUSPECT\)=\(..*\)/\1=\2/p" "$m" 2>/dev/null | head -40
+    grep -E '^(toplam|toplam_dosya|eklenen|silinen|degisen|fark|onceki|taze|sunucu|bayat|kaynak)=' "$SUMMARY/$id" 2>/dev/null | head -40
+  } | tr -cd 'A-Za-z0-9._/+=\n-' | awk 'length($0) <= 160 { printf " %s", $0 }'
+  return 0
+}
+
+# Generations published before 1.2 have no summary: it is made once from the stored lists and the
+# read-only tree (at most 8 per window; the rest follow in the next ones).
+summary_backfill() {
+  local id prev="" plist n=0 tree
+  install -d -m 0700 "$SUMMARY"
+  while read -r id; do
+    # a weekly / monthly copy whose daily is gone: its size is that of the copy (pgBackRest pruned)
+    tree=$GEN_DIR/gen-$id; [ -d "$tree" ] || tree=$GEN_DIR/uzun-$id
+    if [ "$n" -lt 8 ] && [ ! -s "$SUMMARY/$id" ] && [ -d "$tree" ] && [ -f "$AUDIT/liste/$id.list" ]; then
+      plist=/dev/null; [ -n "$prev" ] && plist=$AUDIT/liste/$prev.list
+      summary_lines "$tree" "$AUDIT/liste/$id.list" "$prev" "$plist" sonradan > "$SUMMARY/.$id.tmp" \
+        && mv -f "$SUMMARY/.$id.tmp" "$SUMMARY/$id"
+      n=$(( n + 1 ))
+    fi
+    prev=$id
+  done < <(find "$AUDIT/meta" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' 2>/dev/null | grep -E "$ID_RE" | LC_ALL=C sort)
+  rm -f "$SUMMARY"/.*.tmp 2>/dev/null || true
 }
 
 # Monthly SMART reading through the USB-SATA bridge (SAT pass-through).

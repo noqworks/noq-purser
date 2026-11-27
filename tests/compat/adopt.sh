@@ -58,11 +58,14 @@ ok "new generation published as nesil/gen-<id>" test -d "$G/gen-2026-01-08T03-10
 ok "pin kept" test -e "$A/pin/2026-01-02T03-10Z"
 ok "old suspect still flagged, not cleared" sh -c "test -e $A/supheli/2026-01-06T03-10Z && ! test -e $A/temiz/2026-01-06T03-10Z"
 eq "top level names unchanged" "denetim nesil" "$(find "$M" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ' | sed 's/ $//')"
-eq "audit area names unchanged" "liste meta pin supheli temiz" "$(find "$A" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ' | sed 's/ $//')"
+eq "audit area names unchanged (1.2 adds ozet/)" "liste meta ozet pin supheli temiz" "$(find "$A" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ' | sed 's/ $//')"
 eq "stored list format" "# purser-list 1" "$(head -1 "$A/liste/2026-01-08T03-10Z.list")"
 ok "meta keys bayt/dosya/sure" sh -c "grep -q '^bayt=' $A/meta/2026-01-08T03-10Z && grep -q '^dosya=' $A/meta/2026-01-08T03-10Z && grep -q '^sure=' $A/meta/2026-01-08T03-10Z"
 ok "generations read-only" sh -c "btrfs property get -ts $G/gen-2026-01-08T03-10Z ro | grep -q true"
 umount_disk
+ok "timeline: tonight's generation summarised at night" grep -qE '^2026-01-08T03-10Z gunluk [0-9]+ .*kaynak=gece' "$ST/nesiller"
+ok "timeline: the adopted disk's older generations summarised later from their lists" grep -qE '^2026-01-0[1-7]T03-10Z (gunluk|uzun) [0-9]+ .*kaynak=sonradan' "$ST/nesiller"
+ok "timeline: the old suspect shows as suspect" grep -qE '^2026-01-06T03-10Z gunluk [0-9]+ hukum=supheli' "$ST/nesiller"
 $P status > "$LOGDIR/compat-status2.txt" 2>&1
 ok "status after the night: old suspect and its reason" sh -c "grep -q '^Suspect: 2026-01-06T03-10Z' $LOGDIR/compat-status2.txt && grep -q 'değişmemesi gereken' $LOGDIR/compat-status2.txt"
 ok "status: deletion paused" grep -q '^Deletion paused for' "$LOGDIR/compat-status2.txt"
