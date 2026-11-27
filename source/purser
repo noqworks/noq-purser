@@ -14,7 +14,9 @@ case ${1:-help} in
   install) shift; exec bash "$SHARE/install.sh" "$@" ;;
   uninstall) exec bash "$SHARE/install.sh" --uninstall ;;
   pair) shift; exec "$PREFIX/sbin/purser-pair" "$@" ;;
-  restore) shift; exec "$PREFIX/sbin/purser-restore" "$@" ;;
+  restore)   # also from the unpacked package or the repository, without installing (the restore machine)
+    shift; r=$PREFIX/sbin/purser-restore; [ -x "$r" ] || r=$(dirname "$(readlink -f "$0")")/purser-restore
+    exec bash "$r" "$@" ;;
   unpair) exec "$PREFIX/sbin/purser-admit" remove "${2:?box id, e.g. A4X7}" ;;
   status)
     # shellcheck source=/dev/null

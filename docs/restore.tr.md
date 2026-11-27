@@ -13,11 +13,12 @@ henüz çalıştırılmadı.
 ## Tek komutla tatbikat (1.2)
 
 `purser restore` sunucu paketiyle gelir (`noq-purser-server-<sürüm>.tar.gz`; geri yükleme makinesinde açman yeter,
-kurulum gerekmez). Geri yükleme makinesinde, root olarak, disk USB'deyken:
+kurulum gerekmez). Geri yükleme makinesinde, root olarak, disk USB'deyken, açılan `noq-purser-server-<sürüm>/`
+dizininde (depodan: `source/purser`):
 
 ```sh
-sudo source/purser restore --disk /dev/sdX --list                 # nesiller, hükümler, işaretler
-sudo source/purser restore --disk /dev/sdX --test <kimlik> --pg-start \
+sudo ./purser restore --disk /dev/sdX --list                      # nesiller, hükümler, işaretler
+sudo ./purser restore --disk /dev/sdX --test <kimlik> --pg-start \
      --pg-query 'SELECT count(*) FROM <bildiğin bir tablo>'
 ```
 

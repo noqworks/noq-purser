@@ -13,11 +13,12 @@ our own box's disk.
 ## The drill in one command (1.2)
 
 `purser restore` comes with the server package (`noq-purser-server-<version>.tar.gz`; unpack it on the restore
-machine, nothing needs installing). On the restore machine, as root, with the disk on USB:
+machine, nothing needs installing). On the restore machine, as root, with the disk on USB, in the unpacked
+`noq-purser-server-<version>/` directory (from the repository: `source/purser`):
 
 ```sh
-sudo source/purser restore --disk /dev/sdX --list                 # generations, verdicts, marks
-sudo source/purser restore --disk /dev/sdX --test <id> --pg-start \
+sudo ./purser restore --disk /dev/sdX --list                      # generations, verdicts, marks
+sudo ./purser restore --disk /dev/sdX --test <id> --pg-start \
      --pg-query 'SELECT count(*) FROM <a table you know>'
 ```
 

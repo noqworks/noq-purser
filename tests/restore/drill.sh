@@ -123,6 +123,8 @@ ok "long-retention copy: restored with --type=none, opened, marked" sh -c "[ $rc
 # --- 9. the list ---
 bash $R --mounted $D --list > /t/out-list.txt 2>&1
 sed 's/^/    | /' /t/out-list.txt
+bash /src/source/purser restore --mounted $D --list > /t/out-list2.txt 2>&1
+ok "the purser command runs it without an installation (unpacked package, repository)" cmp -s /t/out-list.txt /t/out-list2.txt
 ok "list shows the drill mark and the suspect" sh -c "grep -q '$GOOD_ID.*verified-good(drill' /t/out-list.txt && grep -q '$SUS_ID.*SUSPECT' /t/out-list.txt"
 
 # --- 10. the box reads the mark the tool wrote ---
