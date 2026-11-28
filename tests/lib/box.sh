@@ -34,7 +34,7 @@ delivered() { tail -n +"$(( $(cat /run/purser-test/notes.mark 2>/dev/null || ech
 clear_notes() {
   journalctl --sync 2>/dev/null || true
   journalctl -q -n 1 --show-cursor -o cat 2>/dev/null | sed -n 's/^-- cursor: //p' > "$NCUR"
-  wc -l < "$NOTES" 2>/dev/null > /run/purser-test/notes.mark || echo 0 > /run/purser-test/notes.mark
+  { wc -l < "$NOTES"; } 2>/dev/null > /run/purser-test/notes.mark || echo 0 > /run/purser-test/notes.mark
 }
 
 dayof() { local id=$1; echo "${id:0:4}${id:5:2}${id:8:2}"; }

@@ -400,6 +400,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--yazi);out
 <div class="perde" id="perde-kod" aria-hidden="true">
  <section class="cam panel" role="dialog" aria-modal="true" aria-labelledby="kod-baslik">
   <div class="panel-ust"><h3 id="kod-baslik"></h3><button class="kapat" type="button" data-kapat data-t-aria="kapatEtiket"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="panel-metin" id="kod-uyari" hidden></p>
   <p class="panel-metin" data-t="kodMetin"></p>
   <div class="kod" id="kod" aria-live="polite"><span><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i></span></div>
   <div class="tus" id="tus"></div>
@@ -425,8 +426,8 @@ const METIN={
   qrOkut:"QR okut",yapistir:"Yapıştır",belirtecYer:"purser-pair:…",eslesDugme:"Eşleş",
   adim1:"Sunucuda <code>sudo purser pair</code> çalıştır.",adim2:"Terminalde çıkan kareyi telefonla okut ya da satırı kopyala.",adim3:"Kutu sunucunun parmak izini doğrular ve eşleşir; ışık beyaza döner.",
   kameraKapali:"Bu tarayıcı kamerayı açamadı. Yapıştır'ı kullan.",kameraIzin:"Kamera izni verilmedi. Yapıştır'ı kullan.",kameraAcik:"Kareyi çerçevenin içine getir.",
-  kodMetin:"Kâğıda yazdığın 12 haneli işlem kodunu gir.",kodOnizleme:"Kod denetleniyor…",kodYanlis:"Kod yanlış.",kodYazim:"Bir hane yanlış yazılmış (denetim hanesi tutmuyor); deneme sayılmadı.",kodKilit:"Kod kilitli: %s dakika bekle.",kodYok:"Bu kutuda işlem kodu yok.",islemTamam:{settime:"Saat ayarlandı.","disk-on":"Disk açık; 30 dakika sonra kendiliğinden kilitlenir. Geri yükleme tatbikatı için.",run:"Gece işi başlatıldı.",selftest:"Öz sınama geçti.",shutdown:"Kutu kapanıyor. Işık sönünce gücü çekebilirsin."},islemHata:"İşlem başarısız: %s",eslesiyor:"Eşleşiyor…",eslesti:"Eşleşti. Kutu ilk yedeği bu gece çeker.",eslesmeHata:"Sunucu kabul etmedi: %s",qrBulundu:"Kare okundu.",isikGoster:"Kutunun ışığında 10 saniye gösteriliyor.",durumlar:{ready:["Hazır","Disk kapalı; gece işini bekliyor."],unpaired:["Eşleşmemiş","Kutu bir sunucuya bağlı değil; gece işi çalışmaz."],pulling:["Yedek çekiliyor","Sunucudan bu gecenin yedeği alınıyor."],checking:["Denetleniyor","Çekilen yedek denetleniyor."],done:["Bu gece tamam","Yedek alındı ve denetlendi."],warning:["Uyarı","Yedek alındı ama bakılmalı."],fault:["Arıza","Yedek alınamadı."],suspect:["Şüphe","Kutu çektiği yedekte şüpheli bir şey buldu; hiçbir şey silinmedi."],locked:["Kod kilitli","İşlem kodu çok kez yanlış girildi."]},
-  islemAd:{calistir:"Şimdi çalıştır",diskAc:"Diski aç",ozSinama:"Öz sınama",saatAyar:"Saati telefondan ayarla",kapat:"Düzgün kapat"},
+  kodMetin:"Kâğıda yazdığın 12 haneli işlem kodunu gir.",kodOnizleme:"Kod denetleniyor…",kodYanlis:"Kod yanlış.",kodYazim:"Bir hane yanlış yazılmış (denetim hanesi tutmuyor); deneme sayılmadı.",kodKilit:"Kod kilitli: %s dakika bekle.",kodYok:"Bu kutuda işlem kodu yok.",supheUyari:"%s neslinin şüphe işareti kaldırılacak. Bulguları okuduysan ve yedeği bozan bir şey olmadığından eminsen kodu gir. Kaldırınca kutu eski nesilleri takvimine göre yeniden silebilir.",islemTamam:{clear:"Şüphe kaldırıldı.",settime:"Saat ayarlandı.","disk-on":"Disk açık; 30 dakika sonra kendiliğinden kilitlenir. Geri yükleme tatbikatı için.",run:"Gece işi başlatıldı.",selftest:"Öz sınama geçti.",shutdown:"Kutu kapanıyor. Işık sönünce gücü çekebilirsin."},islemHata:"İşlem başarısız: %s",eslesiyor:"Eşleşiyor…",eslesti:"Eşleşti. Kutu ilk yedeği bu gece çeker.",eslesmeHata:"Sunucu kabul etmedi: %s",qrBulundu:"Kare okundu.",isikGoster:"Kutunun ışığında 10 saniye gösteriliyor.",durumlar:{ready:["Hazır","Disk kapalı; gece işini bekliyor."],unpaired:["Eşleşmemiş","Kutu bir sunucuya bağlı değil; gece işi çalışmaz."],pulling:["Yedek çekiliyor","Sunucudan bu gecenin yedeği alınıyor."],checking:["Denetleniyor","Çekilen yedek denetleniyor."],done:["Bu gece tamam","Yedek alındı ve denetlendi."],warning:["Uyarı","Yedek alındı ama bakılmalı."],fault:["Arıza","Yedek alınamadı."],suspect:["Şüphe","Kutu çektiği yedekte şüpheli bir şey buldu; hiçbir şey silinmedi. Nesillerde kırmızı olana dokun: bulgular ve şüpheyi kaldırma orada."],locked:["Kod kilitli","İşlem kodu çok kez yanlış girildi."]},
+  islemAd:{supheKaldir:"Şüpheyi kaldır",calistir:"Şimdi çalıştır",diskAc:"Diski aç",ozSinama:"Öz sınama",saatAyar:"Saati telefondan ayarla",kapat:"Düzgün kapat"},
   aktarim:"Aktarım",asama:{pulling:"Çekiyor",checking:"Denetliyor"},sunucu:"Sunucu",kutuAd:"Kutu",hizNot:"son 10 saniyenin ortalaması · %s Mbit/s",olculuyor:"Hız ölçülüyor…",
   denetimNot:"Çekme bitti; kutu çektiği yedeği denetliyor.",grafikSol:"2 dk önce",grafikSag:"şimdi",tepe:"en yüksek %s",alinan:"Alınan",gecen:"Geçen süre",
   alinanGorulen:"İşin başında ölçülmedi; alınan, bu sayfanın ilk gördüğü değerden (%s) bu yana sayılıyor.",olcum:"%s ölçümü"},
@@ -444,8 +445,8 @@ const METIN={
   qrOkut:"Scan QR",yapistir:"Paste",belirtecYer:"purser-pair:…",eslesDugme:"Pair",
   adim1:"On the server, run <code>sudo purser pair</code>.",adim2:"Scan the square shown in the terminal with your phone, or copy the line.",adim3:"The box verifies the server's fingerprint and pairs; the light turns white.",
   kameraKapali:"This browser could not open the camera. Use Paste.",kameraIzin:"Camera permission was not granted. Use Paste.",kameraAcik:"Bring the square inside the frame.",
-  kodMetin:"Enter the 12-digit operation code you wrote on paper.",kodOnizleme:"Checking the code…",kodYanlis:"Wrong code.",kodYazim:"One digit is mistyped (the check digit does not match); this try was not counted.",kodKilit:"The code is locked: wait %s minutes.",kodYok:"This box has no operation code.",islemTamam:{settime:"Clock set.","disk-on":"The disk is open; it locks itself again after 30 minutes. For a restore drill.",run:"The nightly job has started.",selftest:"Self-test passed.",shutdown:"The box is shutting down. Unplug it once the light is dark."},islemHata:"The action failed: %s",eslesiyor:"Pairing…",eslesti:"Paired. The box pulls its first backup tonight.",eslesmeHata:"The server did not accept: %s",qrBulundu:"Code read.",isikGoster:"Shown on the box light for 10 seconds.",durumlar:{ready:["Ready","Disk closed; waiting for the nightly job."],unpaired:["Not paired","The box is not linked to a server; the nightly job does not run."],pulling:["Pulling","Tonight's backup is coming from the server."],checking:["Checking","Checking what was pulled."],done:["Tonight is done","The backup was taken and checked."],warning:["Warning","The backup was taken but needs a look."],fault:["Fault","The backup could not be taken."],suspect:["Suspicion","The box found something suspicious in what it pulled; nothing was deleted."],locked:["Code locked","The operation code was entered wrong too many times."]},
-  islemAd:{calistir:"Run now",diskAc:"Open the disk",ozSinama:"Self-test",saatAyar:"Set the clock from this phone",kapat:"Shut down cleanly"},
+  kodMetin:"Enter the 12-digit operation code you wrote on paper.",kodOnizleme:"Checking the code…",kodYanlis:"Wrong code.",kodYazim:"One digit is mistyped (the check digit does not match); this try was not counted.",kodKilit:"The code is locked: wait %s minutes.",kodYok:"This box has no operation code.",supheUyari:"The suspect flag of %s will be cleared. Enter the code only if you have read the findings and are sure nothing damaged the backup. Once cleared, the box may delete old generations by its calendar again.",islemTamam:{clear:"Suspicion cleared.",settime:"Clock set.","disk-on":"The disk is open; it locks itself again after 30 minutes. For a restore drill.",run:"The nightly job has started.",selftest:"Self-test passed.",shutdown:"The box is shutting down. Unplug it once the light is dark."},islemHata:"The action failed: %s",eslesiyor:"Pairing…",eslesti:"Paired. The box pulls its first backup tonight.",eslesmeHata:"The server did not accept: %s",qrBulundu:"Code read.",isikGoster:"Shown on the box light for 10 seconds.",durumlar:{ready:["Ready","Disk closed; waiting for the nightly job."],unpaired:["Not paired","The box is not linked to a server; the nightly job does not run."],pulling:["Pulling","Tonight's backup is coming from the server."],checking:["Checking","Checking what was pulled."],done:["Tonight is done","The backup was taken and checked."],warning:["Warning","The backup was taken but needs a look."],fault:["Fault","The backup could not be taken."],suspect:["Suspicion","The box found something suspicious in what it pulled; nothing was deleted. Tap the red generation: the findings and clearing the suspicion are there."],locked:["Code locked","The operation code was entered wrong too many times."]},
+  islemAd:{supheKaldir:"Clear the suspicion",calistir:"Run now",diskAc:"Open the disk",ozSinama:"Self-test",saatAyar:"Set the clock from this phone",kapat:"Shut down cleanly"},
   aktarim:"Transfer",asama:{pulling:"Pulling",checking:"Checking"},sunucu:"Server",kutuAd:"Box",hizNot:"average of the last 10 seconds · %s Mbit/s",olculuyor:"Measuring the speed…",
   denetimNot:"Pulling is done; the box is checking what it pulled.",grafikSol:"2 min ago",grafikSag:"now",tepe:"peak %s",alinan:"Received",gecen:"Elapsed",
   alinanGorulen:"Not measured when the job began; counted from the first value this page saw (%s).",olcum:"measured %s"}
@@ -679,6 +680,10 @@ function ayrintiCiz(n,v){const a=$("ayrinti");if(!n){a.replaceChildren();return}
  const parca=[ust,dl,bas];
  if(n.verdict==null)parca.push(el("p","bos",NM.eskiNot));else if(ul.childNodes.length)parca.push(ul);else parca.push(el("p","bos",NM.bulguYok));
  if(hk==="cleared")parca.push(el("p","bos",NM.temizNot));
+ if(hk==="suspect"){const k=el("div","islemler"),b=el("button");b.type="button";
+  const ns="http://www.w3.org/2000/svg",ik=document.createElementNS(ns,"svg");ik.setAttribute("viewBox","0 0 24 24");
+  ["M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z","M8.5 12l2.5 2.5 4.5-5"].forEach(d=>{const y=document.createElementNS(ns,"path");y.setAttribute("d",d);ik.append(y)});
+  b.append(ik,el("span",null,METIN.islemAd.supheKaldir));b.addEventListener("click",()=>kodPaneli("supheKaldir",n.id));k.append(b);parca.push(k)}
  if(n.summary==="later")parca.push(el("p","bos",NM.sonradanNot));
  a.replaceChildren(...parca)}
 (function zamanKlavye(){const z=$("zaman");
@@ -769,11 +774,12 @@ $("eslesme-gonder").addEventListener("click",()=>eslesmeGonder($("belirtec").val
 // işlem kodu: rakam tuş takımı (telefonun klavyesi açılmaz, yakınlaştırma olmaz)
 let kod="";
 const noktalar=[...$("kod").querySelectorAll("i")];
-let islemAdi="",gonderiliyor=false;
-const ISLEM={calistir:"run",diskAc:"disk-on",ozSinama:"selftest",saatAyar:"settime",kapat:"shutdown"};
+let islemAdi="",islemNesil="",gonderiliyor=false;
+const ISLEM={supheKaldir:"clear",calistir:"run",diskAc:"disk-on",ozSinama:"selftest",saatAyar:"settime",kapat:"shutdown"};
 function kodCiz(){noktalar.forEach((n,i)=>n.classList.toggle("dolu",i<kod.length));if(kod.length===12&&!gonderiliyor)kodGonder()}
 async function kodGonder(){gonderiliyor=true;const bild=$("kod-bildirim");bild.removeAttribute("data-tur");bild.textContent=METIN.kodOnizleme;
- const x=await gonder("/api/action",{action:ISLEM[islemAdi],code:kod,now:Date.now()});kod="";noktalar.forEach(n=>n.classList.remove("dolu"));gonderiliyor=false;
+ const veri={action:ISLEM[islemAdi],code:kod,now:Date.now()};if(islemAdi==="supheKaldir")Object.assign(veri,{id:islemNesil,confirm:islemNesil});
+ const x=await gonder("/api/action",veri);kod="";noktalar.forEach(n=>n.classList.remove("dolu"));gonderiliyor=false;
  if(x.ok){bild.textContent=METIN.islemTamam[ISLEM[islemAdi]];setTimeout(perdeKapat,2200);oku();return}
  bild.dataset.tur="hata";
  bild.textContent=x.code==="wrong"?METIN.kodYanlis:x.code==="typo"?METIN.kodYazim:x.code==="locked"?METIN.kodKilit.replace("%s",Math.ceil((x.locked_s||60)/60)):x.code==="no_code"?METIN.kodYok:METIN.islemHata.replace("%s",(x.detail||x.error||"").split("\n").pop());
@@ -785,7 +791,10 @@ $("tus").replaceChildren(...tuslar.map(t=>{const b=document.createElement("butto
  else{b.textContent=t;b.onclick=()=>{if(kod.length<12){kod+=t;kodCiz()}}}
  return b}));
 document.addEventListener("keydown",e=>{if(acikPerde?.id!=="perde-kod")return;if(/^[0-9]$/.test(e.key)&&kod.length<12){kod+=e.key;kodCiz()}else if(e.key==="Backspace"){kod=kod.slice(0,-1);kodCiz()}});
-document.querySelectorAll("[data-islem]").forEach(b=>b.addEventListener("click",()=>{kod="";islemAdi=b.dataset.islem;noktalar.forEach(n=>n.classList.remove("dolu"));$("kod-bildirim").textContent="";$("kod-baslik").textContent=METIN.islemAd[b.dataset.islem];perdeAc("perde-kod")}));
+function kodPaneli(ad,nesil){kod="";islemAdi=ad;islemNesil=nesil||"";noktalar.forEach(n=>n.classList.remove("dolu"));$("kod-bildirim").textContent="";
+ $("kod-baslik").textContent=METIN.islemAd[ad];const u=$("kod-uyari");u.hidden=ad!=="supheKaldir";u.textContent=ad==="supheKaldir"?METIN.supheUyari.replace("%s",islemNesil):"";
+ perdeAc("perde-kod")}
+document.querySelectorAll("[data-islem]").forEach(b=>b.addEventListener("click",()=>kodPaneli(b.dataset.islem)));
 let okuSaat=0;
 let okuyor=false;
 async function dongu(){clearTimeout(okuSaat);if(okuyor)return;okuyor=true;try{if(!document.hidden)await oku()}finally{okuyor=false}

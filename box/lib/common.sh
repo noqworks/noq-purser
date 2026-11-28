@@ -8,7 +8,7 @@
 
 CONF=${PURSER_CONF:-/etc/purser/purser.conf}
 # shellcheck disable=SC2034
-PURSER_VERSION=1.2.0
+PURSER_VERSION=1.2.1
 
 load_config() {
   if [ -r "$CONF" ]; then

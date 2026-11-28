@@ -35,6 +35,7 @@ N_CODE_LOCKED|İşlem kodu %s kez yanlış girildi; konsol %s dakika kilitli.
 N_CODE_RESET|İşlem kodu seri konsoldan sıfırlandı.
 N_MAINT_SHELL|Seri konsolda bakım kabuğu açıldı.
 N_CLEARED|%s neslinin şüphe işareti kutunun başında kaldırıldı.
+N_CLEARED_PAGE|%s neslinin şüphe işareti kutunun sayfasından (işlem koduyla) kaldırıldı.
 N_SMART_FAILED|Diskin SMART sağlık sonucu: %s. Diski değiştirmeyi planla.
 N_SMART_SECTORS|Disk %s yeniden atanmış ve %s bekleyen sektör bildiriyor.
 N_SCRUB_ERRORS|btrfs scrub hata buldu: %s

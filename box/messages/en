@@ -35,6 +35,7 @@ N_CODE_LOCKED|Operation code entered wrongly %s times; the console is locked for
 N_CODE_RESET|The operation code was reset at the serial console.
 N_MAINT_SHELL|A maintenance shell was opened at the serial console.
 N_CLEARED|The suspect flag of %s was cleared at the box.
+N_CLEARED_PAGE|The suspect flag of %s was cleared from the box's page (with the operation code).
 N_SMART_FAILED|SMART health of the disk: %s. Plan to replace the disk.
 N_SMART_SECTORS|The disk reports %s reallocated and %s pending sectors.
 N_SCRUB_ERRORS|btrfs scrub found errors: %s

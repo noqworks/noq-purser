@@ -1,6 +1,36 @@
 # Changelog / Değişiklikler
 
-## 1.2.0 — 2026-11-27 (built, not yet verified on a box / üretildi, henüz bir kutuda doğrulanmadı)
+## 1.2.1 — 2026-11-29
+
+### English
+
+- **Clear a suspicion from the box page.** A suspect generation's detail now has "Clear the suspicion": the page
+  shows the findings, asks for the operation code and clears the mark the console's `clear <id>` writes
+  (`denetim/temiz/<id>`). The id is checked before the code, so a wrong request costs no code attempt. The
+  notification says it was cleared from the page. The status card points to the red generation.
+- **Update a running box in place.** `purser-box-update <box address>` (macOS or Linux, maintenance switch on)
+  checks `noq-purser-box-<version>.tar.gz` against `SHA256SUMS`, keeps the installed files on the box, installs
+  offline (`box/install.sh --root /`, no apt) and names the way back. Settings, state, keys and the disk are not
+  touched. The release now carries the box package and the script.
+- Release notes: every release on the download page had the first preview's summary; each now has its own.
+- Tests: `tests/unit/clear.sh` (two suspects, deletion resuming only when none is left, a generation without a
+  suspicion, ids that are not one, the page refusing a different id typed back before any code check).
+
+### Türkçe
+
+- **Şüphe kutunun sayfasından kaldırılır.** Şüpheli neslin ayrıntısında "Şüpheyi kaldır" var: sayfa bulguları
+  gösterir, işlem kodunu ister ve konsoldaki `clear <kimlik>` ile aynı işareti yazar (`denetim/temiz/<kimlik>`).
+  Kimlik koddan önce denetlenir; yanlış istek kod denemesi harcamaz. Bildirim sayfadan kaldırıldığını söyler.
+  Durum kartı kırmızı nesli gösterir.
+- **Çalışan kutu yerinde güncellenir.** `purser-box-update <kutunun adresi>` (macOS ya da Linux, bakım anahtarı
+  açık) `noq-purser-box-<sürüm>.tar.gz`'yi `SHA256SUMS`'a karşı denetler, kurulu dosyaları kutuda saklar,
+  çevrimdışı kurar (`box/install.sh --root /`, apt yok) ve dönüş yolunu yazar. Ayarlara, duruma, anahtarlara ve
+  diske dokunmaz. Sürüm artık kutu paketini ve betiği de taşır.
+- Sürüm notları: indirme sayfasındaki her sürümde ilk önizlemenin özeti yazıyordu; artık her sürümün kendi özeti var.
+- Sınamalar: `tests/unit/clear.sh` (iki şüpheli; silme yalnız hiç şüpheli kalmayınca sürer, şüphesiz nesil,
+  kimlik olmayan değerler, sayfanın başka bir kimliği kod denetiminden önce reddetmesi).
+
+## 1.2.0 — 2026-11-27 (not released on its own; verified on a box as 1.2.1 / ayrıca yayımlanmadı, kutuda 1.2.1 olarak doğrulandı)
 
 ### English
 

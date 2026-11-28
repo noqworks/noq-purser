@@ -173,8 +173,9 @@ avoid all of them. The answer to that is retention and restore drills.
 - The **last sound generation** is the one before the first suspect that has not been cleared.
   Later ones are not sound either: bad data may have travelled on. The delay alarm and the LED
   work from the last sound generation.
-- **Automatic deletion stops** until a person clears the suspect at the box (`clear <id>`, with
-  the operation code; the reason is shown first). Every night the box reports how many days
+- **Automatic deletion stops** until a person clears the suspect at the box: on its page (the
+  generation's findings, then the operation code) or at the console (`clear <id>`, with the operation code;
+  the reason is shown first). Every night the box reports how many days
   deletion has been paused.
 - **Disk full while paused**: nothing old is deleted, no new generation is taken, a notification
   goes out every night. Old history is what must be kept.

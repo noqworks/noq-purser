@@ -70,8 +70,8 @@ The full list is in [docs/threat-model.md](docs/threat-model.md).
 
 ## Status
 
-1.1.1, verified on our own box. 1.2.0 (restore drill command and "verified good", drill reminder, card
-migration fixes) is built and tested without hardware; it is not verified on a box yet. The test suite runs without hardware (`tests/run.sh`): unit,
+1.2.1, verified on our own box (updated in place from 1.1.1). New in 1.2: the restore drill command and "verified
+good", the drill reminder, card migration fixes, the generations timeline and clearing a suspicion from the page. The test suite runs without hardware (`tests/run.sh`): unit,
 end-to-end night with a real gate and a real btrfs, attack scenarios, compatibility with disks and
 SD cards written by the prototype; image tools (`tests/run.sh --image-tools`); the restore drill against real
 PostgreSQL, pgBackRest, borg and restic (`tests/run.sh --restore`).

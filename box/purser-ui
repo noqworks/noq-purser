@@ -453,8 +453,12 @@ class Page(http.server.BaseHTTPRequestHandler):
             return self.send(200 if rc == 0 else 409, {"ok": rc == 0, "code": rc, "detail": out[-300:]})
         if self.path == "/api/action":
             name = str(data.get("action", ""))
-            if name not in ACTIONS and name != "settime":
+            if name not in ACTIONS and name not in ("settime", "clear"):
                 return self.send(400, {"error": "bad_action"})
+            gid = str(data.get("id", ""))
+            if name == "clear" and not (ID_RE.match(gid) and str(data.get("confirm", "")) == gid):
+                # checked before the code: a mistyped id costs no code attempt
+                return self.send(400, {"error": "bad_id"})
             rc = check_code(str(data.get("code", "")))
             if rc != 0:
                 return self.send(403, {"ok": False, "code": {1: "wrong", 2: "typo", 3: "locked", 4: "no_code"}.get(rc, "error"),
@@ -465,6 +469,9 @@ class Page(http.server.BaseHTTPRequestHandler):
                     return self.send(400, {"error": "bad_time"})
                 arc, out = run(PURSER, "rtc-set", str(int(ms) // 1000), timeout=30)
                 return self.send(200 if arc == 0 else 409, {"ok": arc == 0, "detail": out[-300:]})
+            if name == "clear":                                # the suspicion of one generation, id typed back
+                arc, out = run(PURSER, "clear-nocode", gid, timeout=180)
+                return self.send(200 if arc == 0 else (409 if arc == 3 else 500), {"ok": arc == 0, "detail": out[-300:]})
             arc, out = ACTIONS[name]()
             return self.send(200 if arc == 0 else 500, {"ok": arc == 0, "detail": out[-300:]})
         self.send(404, {"error": "not_found"})

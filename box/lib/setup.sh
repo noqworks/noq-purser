@@ -455,7 +455,7 @@ cmd_setup() {
 }
 
 # --- commands at the box ---
-cmd_clear() {   # clear <id>
+cmd_clear() {   # clear <id>: serial console / maintenance shell — code, the reasons, then CLEAR typed back
   local id=$1 c
   valid_id "$id" || { say "$(msg E_USAGE_ID clear)" >&2; return 2; }
   code_require || return 1
@@ -463,19 +463,34 @@ cmd_clear() {   # clear <id>
   if [ -r "$AUDIT/supheli/$id" ]; then
     say "$(msg C_SUSPECT_REASONS "$id")"; say "  $(reasons_text "$(cat "$AUDIT/supheli/$id")")"
     printf '%s' "$(msg P_CLEAR_CONFIRM)" >&2; read -r c || c=""
-    if [ "$c" = CLEAR ]; then
-      : > "$AUDIT/temiz/$id"
-      if ! deletion_paused; then
-        rm -f "$ST_SUSPECT_FLAG"; kv_set "$ST_MAINT" paused_since ""
-        cp "$ST_LAST_PUBLISHED" "$ST_LAST_SOUND" 2>/dev/null || true
-      else uncleared_suspects | LC_ALL=C sort | head -1 > "$ST_SUSPECT_FLAG"; fi
-      suspect_state_sync
-      generations_record
-      notify cleared default N_CLEARED "$id"
-    else say "$(msg E_ABORTED)"; fi
+    if [ "$c" = CLEAR ]; then clear_mark "$id" N_CLEARED; else say "$(msg E_ABORTED)"; fi
   else say "$(msg E_NOT_SUSPECT "$id")"; fi
   disk_close || true
   led_update
+}
+
+# The page shows the reasons from its generation list, asks for the code itself (check-code) and for the id typed
+# back, then calls clear-nocode. Exit 3: the generation carries no suspicion (nothing written).
+cmd_clear_open() {   # clear-nocode <id>
+  local id=$1 rc=0
+  valid_id "$id" || { say "$(msg E_USAGE_ID clear)" >&2; return 2; }
+  take_lock; disk_open || return 1
+  if [ -r "$AUDIT/supheli/$id" ]; then clear_mark "$id" N_CLEARED_PAGE; say "$(msg N_CLEARED_PAGE "$id")"
+  else say "$(msg E_NOT_SUSPECT "$id")"; rc=3; fi
+  disk_close || true
+  led_update
+  return "$rc"
+}
+
+clear_mark() {   # clear_mark <id> <notification key>; the disk is open and the lock held
+  : > "$AUDIT/temiz/$1"
+  if ! deletion_paused; then
+    rm -f "$ST_SUSPECT_FLAG"; kv_set "$ST_MAINT" paused_since ""
+    cp "$ST_LAST_PUBLISHED" "$ST_LAST_SOUND" 2>/dev/null || true
+  else uncleared_suspects | LC_ALL=C sort | head -1 > "$ST_SUSPECT_FLAG"; fi
+  suspect_state_sync
+  generations_record
+  notify cleared default "$2" "$1"
 }
 
 cmd_pin() {   # pin <id>

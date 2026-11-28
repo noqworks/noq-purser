@@ -75,6 +75,22 @@ geç, Eşleş'e dokun ve kodu okut (ya da satırı yapıştır). Kutu sunucunun 
 denetler, sunucu kutunun anahtarını yalnız onun adresinden kabul eder; pil saati varsa telefonun
 saati ona yazılır. Anahtarı kapat: sayfa, SSH ve mDNS kapanır. Kutu ilk neslini o gece çeker.
 
+## Yerinde güncelleme (kart değişmeden)
+
+Yalnız kutu yazılımı değişen sürümlerde kart değiştirmek gerekmez. Bakım anahtarını aç ve kartı kurduğun
+bilgisayardan (anahtarı kutuda olan) sürüm sayfasındaki `purser-box-update` ile `noq-purser-box-<sürüm>.tar.gz`
+dosyalarını, `SHA256SUMS` ile aynı klasöre indirip çalıştır:
+
+```sh
+bash purser-box-update <kutunun adresi>
+```
+
+Betik paketi `SHA256SUMS`'a karşı denetler. Gece işi çalışıyorsa hiçbir şey yapmaz. Kurulu dosyaları kutuda
+`/root/purser-before-<sürüm>-*.tar.gz` olarak saklar, yeni dosyaları `box/install.sh --root /` ile koyar
+(apt yok, kutu yine hiçbir şey indirmez) ve sayfayı yeniden başlatır. Ayarlar, durum, anahtarlar ve disk
+olduğu gibi kalır. Son satır eski sürüme dönüş komutudur. Taban sistemi (Armbian, paketler) yenileyen
+sürümlerde ise aşağıdaki kart taşıma gerekir.
+
 ## Yeni SD karta taşıma (güncelleme)
 
 Kutu kendini hiç güncellemez. Güncellemek için yeni imaj üretip durumu taşıyın: disk anahtarı,

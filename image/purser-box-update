@@ -1,0 +1,64 @@
+#!/bin/bash
+# NOQ Purser: update a running box in place, from your computer (macOS or Linux), without a new SD card.
+#   bash <(curl -fsSL https://open.noq.works/files/purser/purser-box-update) <box address>
+#   bash purser-box-update <box address> [noq-purser-box-<version>.tar.gz]
+# The maintenance switch must be on (the box opens SSH only then) and this computer's key must be on the box
+# (purser setup puts it there unless --no-ssh-key). Without a package it takes the newest release from
+# open.noq.works (latest.txt) and checks its sha256; a package given by hand is checked against SHA256SUMS next to
+# it when that file is there.
+# On the box: refuses while the nightly job runs, keeps the installed files under /root/purser-before-<version>-*,
+# installs with box/install.sh --root / (no apt: the box fetches nothing), reloads systemd, restarts the page.
+# Settings (/etc/purser/purser.conf), state (/var/lib/purser), keys, the disk and its generations stay as they are.
+# The last line names the command that puts the previous version back.
+set -euo pipefail
+die() { echo "purser-box-update: $*" >&2; exit 1; }
+sha256_of() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -c1-64; else shasum -a 256 "$1" | cut -c1-64; fi; }
+BOX=${1:-}; PKG=${2:-}
+[ -n "$BOX" ] || { echo "usage: purser-box-update <box address> [noq-purser-box-<version>.tar.gz]" >&2; exit 2; }
+[[ $BOX =~ ^([a-z_][a-z0-9_-]*@)?[A-Za-z0-9.:-]+$ ]] || die "not a box address: $BOX"
+[[ $BOX == *@* ]] || BOX=root@$BOX
+RELEASES=${PURSER_RELEASES:-https://open.noq.works/files/purser}
+if [ -z "$PKG" ]; then
+  m=$(curl -fsSL --proto '=https,file' "$RELEASES/latest.txt") || die "cannot reach $RELEASES/latest.txt"
+  V=$(awk '$1 == "version" { print $2; exit }' <<< "$m")
+  name=$(awk '$1 == "box" { print $2; exit }' <<< "$m"); want=$(awk '$1 == "box" { print $3; exit }' <<< "$m")
+  [[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && [ "$name" = "noq-purser-box-$V.tar.gz" ] && [[ $want =~ ^[0-9a-f]{64}$ ]] ||
+    die "the release manifest names no box package"
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; PKG=$tmp/$name
+  echo "downloading $name ..."
+  curl -fL --proto '=https,file' --progress-bar -o "$PKG" "$RELEASES/$V/$name" || die "download failed: $name"
+  [ "$(sha256_of "$PKG")" = "$want" ] || die "$name: checksum mismatch (damaged download or not the published file)"
+else
+  [ -f "$PKG" ] || die "package not found: $PKG"
+  V=$(basename "$PKG" | sed -n 's/^noq-purser-box-\([0-9]*\.[0-9]*\.[0-9]*\)\.tar\.gz$/\1/p')
+  [ -n "$V" ] || die "not a box package name: $PKG"
+  sums=$(dirname "$PKG")/SHA256SUMS
+  if [ -f "$sums" ]; then
+    want=$(awk -v n="$(basename "$PKG")" '$2 == n { print $1 }' "$sums")
+    [ -n "$want" ] && [ "$want" = "$(sha256_of "$PKG")" ] || die "checksum does not match SHA256SUMS: $PKG"
+  fi
+fi
+echo "checksum ok: noq-purser-box-$V"
+scp -q "$PKG" "$BOX:/root/noq-purser-box-$V.tar.gz"
+# shellcheck disable=SC2087  # $V and $BOX expand here, on this computer; \$ ones on the box
+ssh -o ServerAliveInterval=10 -o ServerAliveCountMax=6 "$BOX" bash -s <<EOF
+set -euo pipefail
+if systemctl is-active --quiet purser.service purser-first-fill.service; then
+  echo "the nightly job is running: try again when it is done"; exit 1
+fi
+old=\$(cat /usr/local/lib/purser/version 2>/dev/null || echo unknown)
+echo "installed: \$old"
+keep=/root/purser-before-$V-\$(date +%Y%m%d%H%M).tar.gz
+echo "keeping the installed files: \$keep"
+tar -czf "\$keep" -C / usr/local/lib/purser usr/local/sbin etc/systemd/system
+rm -rf "/root/noq-purser-box-$V" && mkdir "/root/noq-purser-box-$V"
+tar -xzf "/root/noq-purser-box-$V.tar.gz" -C "/root/noq-purser-box-$V"
+echo "installing $V"
+bash "/root/noq-purser-box-$V/box/install.sh" --root / >/dev/null
+systemctl daemon-reload
+# the page restarts on its own after this session (--no-block: a restart that waits on open page connections
+# must not hold the session open)
+systemctl --no-block try-restart purser-ui.service
+echo "now: \$(cat /usr/local/lib/purser/version)"
+echo "back to \$old: ssh $BOX 'tar -xzf \$keep -C / && systemctl daemon-reload && systemctl --no-block try-restart purser-ui.service'"
+EOF

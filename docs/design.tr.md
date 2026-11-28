@@ -167,8 +167,8 @@ kaçabilir. Onun karşılığı saklama takvimi ve geri yükleme tatbikatıdır.
 - **Son sağlam nesil**, kaldırılmamış ilk şüpheliden önceki nesildir. Sonrakiler de sağlam
   sayılmaz: bozuk veri sonraki nesillere taşınmış olabilir. Gecikme alarmı ve LED son sağlam nesle
   göre çalışır.
-- **Otomatik silme durur**; biri kutunun başında şüpheyi kaldırana kadar (`clear <kimlik>`, işlem
-  koduyla; önce neden gösterilir). Kutu her gece silmenin kaç gündür durduğunu bildirir.
+- **Otomatik silme durur**; biri kutunun başında şüpheyi kaldırana kadar: sayfasında (nesil ayrıntısındaki
+  bulgular, ardından işlem kodu) ya da konsolda (`clear <kimlik>`, işlem koduyla; önce neden gösterilir). Kutu her gece silmenin kaç gündür durduğunu bildirir.
 - **Silme dururken disk dolarsa**: hiçbir eski nesil silinmez, yeni nesil alınmaz, her gece
   bildirim gider. Korunması gereken eski geçmiştir.
 

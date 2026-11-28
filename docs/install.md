@@ -75,6 +75,22 @@ host key, the server admits the box's key for its address only, and with a batte
 phone's time is written to it. Switch maintenance off: the page, SSH and mDNS close. The box pulls
 its first generation that night.
 
+## Updating in place (same card)
+
+When a release changes only the box software, no new card is needed. Turn the maintenance switch on and, on the
+computer that set up the card (its key is on the box), put `purser-box-update` and `noq-purser-box-<version>.tar.gz`
+from the release page in one folder with `SHA256SUMS`, then run:
+
+```sh
+bash purser-box-update <box address>
+```
+
+It checks the package against `SHA256SUMS`, does nothing while the nightly job runs, keeps the installed files on
+the box as `/root/purser-before-<version>-*.tar.gz`, puts the new files in place with `box/install.sh --root /`
+(no apt: the box still fetches nothing) and restarts the page. Settings, state, keys and the disk stay as they
+are. The last line is the command back to the previous version. Releases that renew the base system (Armbian,
+packages) need the card move below.
+
 ## Moving to a new SD card (update)
 
 The box never updates itself. To update, build a new image and move the state over: the disk key,
