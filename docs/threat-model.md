@@ -54,6 +54,14 @@ note names) are treated as signals, not as protection.
 | Hung USB-SATA bridge | One software reset of the USB device (authorized 0/1, else unbind/bind); still missing → urgent notification. There is no power switch; a person has to re-plug the cable |
 | Repository or release compromised | The box never fetches code; it is updated only by replacing the SD card with a scripted image whose sha256 you can check. Release signing is not part of this release |
 
+Mass deletion stays suspect by default. The narrow exception is pgBackRest's configured prune
+day: when every deleted path is a complete old backup label or the oldest archive edge, a full
+backup and the newest label (or a newer replacement) remain, and immutable files did not change,
+the box reports a weekly-cleanup warning and excludes only those paths from the all-sources
+count. One path outside the form, a partly deleted label, a middle-archive gap, no full backup, or
+an off-day deletion remains suspect. Borg and restic are not relaxed because their file names do
+not prove that pruning left a usable repository.
+
 ## The "verified good" mark
 
 The mark says: restoring from this generation worked on that day and the content was checked. It does not say

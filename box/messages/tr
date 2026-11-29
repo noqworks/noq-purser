@@ -58,6 +58,7 @@ R_RESTIC_OBJECT_CHANGED|%s içinde restic nesneleri değişti
 R_RESTIC_DELETE_OFFDAY|%s içinde temizlik günü dışında restic nesnesi silindi
 R_RESTIC_NAME_MISMATCH|%s içinde restic nesneleri içerik özetleriyle tutmuyor
 R_MASS_DELETE|%s: dosyaların yüzde %s'i silindi
+R_PRUNE_MASS_DELETE|haftalık temizlik: %s dosya (yüzde %s) silindi, pgBackRest'in olağan kalıbında
 R_MASS_CHANGE|%s: dosyaların yüzde %s'i değişti
 R_LIST_HASH_LIE|sunucunun listesi değişmedi derken %s dosya değişti
 R_SILENT_CHANGE|%s dosya boyutu ve zamanı korunarak değişti

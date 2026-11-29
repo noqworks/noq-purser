@@ -113,7 +113,7 @@ eq "previous list missing: no counts (they would read as everything added)" "" \
 # --- the parser: old lines, new lines, hostile values ---
 S=/run/purser-test/tl/state; mkdir -p "$S"
 { echo "2026-01-01T03-10Z uzun 1200"
-  echo "2026-01-02T03-10Z gunluk 34 hukum=uyari toplam=5000 toplam_dosya=7 eklenen=3 silinen=1 degisen=0 fark=-200 onceki=2026-01-01T03-10Z taze=no sunucu=no bayat=pg/31 uyari=stale_source/pg/2 uyari=big_transfer/4 pin=1 kaynak=gece"
+  echo "2026-01-02T03-10Z gunluk 34 hukum=uyari toplam=5000 toplam_dosya=7 eklenen=3 silinen=1 degisen=0 fark=-200 onceki=2026-01-01T03-10Z taze=no sunucu=no bayat=pg/31 uyari=stale_source/pg/2 uyari=big_transfer/4 uyari=prune_mass_delete/pg/87/29 pin=1 kaynak=gece"
   echo "2026-01-03T03-10Z gunluk 9 hukum=hack toplam=1e9 eklenen=12;rm fark=--3 onceki=../../x taze=maybe sunucu=sure bayat=../../etc/1 uyari=<b>x</b> suphe=mass_delete/ALL/62 suphe=Mass/x pin=yes temiz=1 x=1 kaynak=web"
   echo "2026-01-03T03-10Z uzun 9 aylik=1"
   echo "../2026-01-04 gunluk 1"; echo "2026-01-05T03-10Z gunluk -1"; echo "2026-01-06T03-10Z other 1"; } > "$S/nesiller"
@@ -126,7 +126,7 @@ printf '%s\n' "$out" > "$LOGDIR/timeline-parse.txt"
 j() { python3 -I -c "import json,sys; g={x['id']: x for x in json.loads(sys.argv[1])}; print($2)" "$out"; }
 eq "only well-formed ids and kinds are listed" "2026-01-01T03-10Z 2026-01-02T03-10Z 2026-01-03T03-10Z" "$(j "$out" '" ".join(sorted(g))')"
 eq "old line: weekly copy, no details (the page shows —)" "True None None None" "$(j "$out" 'g["2026-01-01T03-10Z"].get("long"), g["2026-01-01T03-10Z"].get("verdict"), g["2026-01-01T03-10Z"].get("total"), g["2026-01-01T03-10Z"].get("ack")')"
-eq "new line: every field" "warning 5000 7 3 1 0 -200 2026-01-01T03-10Z False no True ['stale_source/pg/2', 'big_transfer/4'] [{'h': 31, 'name': 'pg'}] sent" \
+eq "new line: every field" "warning 5000 7 3 1 0 -200 2026-01-01T03-10Z False no True ['stale_source/pg/2', 'big_transfer/4', 'prune_mass_delete/pg/87/29'] [{'h': 31, 'name': 'pg'}] sent" \
   "$(j "$out" '" ".join(str(x) for x in (lambda r: (r["verdict"], r["total"], r["files"], r["added"], r["deleted"], r["changed"], r["delta"], r["prev"], r["fresh"], r["server_check"], r["pinned"], r["warn"], r["stale"], r["ack"]["state"]))(g["2026-01-02T03-10Z"]))')"
 eq "hostile values dropped; only the valid suspect code and the cleared mark stay" "['mass_delete/ALL/62'] True True" \
   "$(j "$out" '" ".join(str(x) for x in (lambda r: (r["suspect"], r.get("cleared"), r.get("monthly")))(g["2026-01-03T03-10Z"]))')"

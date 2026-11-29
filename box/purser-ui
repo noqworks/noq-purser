@@ -115,7 +115,7 @@ def hardware():
 
 NUM_RE = re.compile(r"^[0-9]{1,18}$")
 SIGNED_RE = re.compile(r"^-?[0-9]{1,18}$")
-REASON_RE = re.compile(r"^[a-z_]{1,40}(/[A-Za-z0-9._+-]{1,64}){0,2}$")
+REASON_RE = re.compile(r"^[a-z_]{1,40}(/[A-Za-z0-9._+-]{1,64}){0,3}$")
 STALE_RE = re.compile(r"^([A-Za-z0-9._+-]{1,64})/([0-9]{1,6})$")
 # key in the state file -> (key on the page, check)
 FIELDS = {

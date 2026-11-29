@@ -411,13 +411,15 @@ paused_report() {
 }
 
 reasons_text() {   # reasons_text "<code>\n<code>..." -> "text; text"
-  local r out=() code rest a b
+  local r out=() code rest a b c
   while IFS= read -r r; do
     [ -n "$r" ] || continue
     code=${r%%/*}; rest=${r#"$code"}; rest=${rest#/}
-    IFS=/ read -r a b <<< "$rest"
-    local args=(); [ -n "${a:-}" ] && args+=("$a"); [ -n "${b:-}" ] && args+=("$b")
-    if [[ $code =~ ^[a-z_]+$ ]] && [ -n "${MSG[R_${code^^}]:-}" ]; then out+=("$(msg "R_${code^^}" "${args[@]}")")
+    IFS=/ read -r a b c <<< "$rest"
+    local args=(); [ -n "${a:-}" ] && args+=("$a"); [ -n "${b:-}" ] && args+=("$b"); [ -n "${c:-}" ] && args+=("$c")
+    if [ "$code" = prune_mass_delete ] && [ -n "${MSG[R_PRUNE_MASS_DELETE]:-}" ]; then
+      out+=("$(msg R_PRUNE_MASS_DELETE "$c" "$b")")
+    elif [[ $code =~ ^[a-z_]+$ ]] && [ -n "${MSG[R_${code^^}]:-}" ]; then out+=("$(msg "R_${code^^}" "${args[@]}")")
     else out+=("$(printf '%s' "$r" | tr -d '\000-\037\177|')"); fi   # reason text written by an older core
   done <<< "$1"
   local IFS=';'; printf '%s' "${out[*]}" | sed 's/;/; /g'

@@ -58,6 +58,7 @@ R_RESTIC_OBJECT_CHANGED|restic objects in %s were changed
 R_RESTIC_DELETE_OFFDAY|restic objects in %s were deleted outside the prune day
 R_RESTIC_NAME_MISMATCH|restic objects in %s do not match their content hash
 R_MASS_DELETE|%s: %s percent of the files were deleted
+R_PRUNE_MASS_DELETE|weekly cleanup: %s files (%s percent) were deleted, in pgBackRest's normal pattern
 R_MASS_CHANGE|%s: %s percent of the files were changed
 R_LIST_HASH_LIE|%s files changed while the server's list said they did not
 R_SILENT_CHANGE|%s files changed with size and time kept

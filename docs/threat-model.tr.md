@@ -54,6 +54,14 @@ notu adı) koruma değil, sinyal sayılır.
 | USB-SATA köprüsü takılır | USB aygıtı bir kez yazılımla yeniden başlatılır (authorized 0/1, olmazsa unbind/bind); yine yoksa acil bildirim. Güç anahtarı yok; kabloyu bir insan çıkarıp takmalı |
 | Depo ya da sürüm ele geçirilir | Kutu hiç kod çekmez; yalnız SD kart, sha256'sı denetlenebilen betikle üretilmiş imajla değiştirilerek güncellenir. Sürüm imzası bu sürümde yok |
 
+Toplu silme varsayılan olarak şüpheli kalır. Dar istisna, pgBackRest'in yapılandırılmış temizlik
+günüdür: silinen her yol bütünüyle kalkmış eski bir yedek etiketi ya da arşivin en eski ucuysa,
+bir tam yedek ile en yeni etiket (ya da daha yeni karşılığı) kalmışsa ve değişmez dosya
+değişmemişse kutu haftalık temizlik uyarısı verir ve yalnız bu yolları bütün kaynakların hesabından
+çıkarır. Kalıp dışındaki tek yol, kısmen silinmiş etiket, arşivin ortasında boşluk, hiç tam yedek
+kalmaması ya da başka gündeki silme yine şüphelidir. Borg ve restic dosya adları, budamanın
+kullanılabilir depo bıraktığını kanıtlamadığından onlar gevşetilmez.
+
 ## "Doğrulanmış iyi" işareti
 
 İşaret şunu söyler: bu nesilden geri yükleme o gün çalıştı ve içerik denetlendi. "Temiz" demez: sabırlı bir

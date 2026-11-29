@@ -1,5 +1,39 @@
 # Changelog / Değişiklikler
 
+## 1.2.2 — 2026-11-29
+
+### English
+
+- **Weekly pgBackRest expiry is a warning, not a false suspicion.** On an allowed prune day, a
+  source that keeps one full backup may replace nearly its whole repository. A mass deletion is
+  now `prune_mass_delete` (warning) only when every deleted path is inside a backup label that
+  disappeared completely or at the oldest edge of the WAL archive, a new full backup remains,
+  the newest label was not lost without a newer replacement, and no immutable file changed.
+  Those proven deletions are left out of the all-sources mass count.
+- The boundary stays strict: one path outside the form, one file deleted from a label that
+  remains, a deletion from the middle of the archive, no full backup left, or the same cleanup
+  outside the prune day remains suspect and stops deletion. Borg and restic keep their previous
+  conservative mass-deletion rule because their object deletions do not prove a complete,
+  healthy prune from file names alone.
+- Tests: the reduced one-full-backup incident, all four boundary cases, deleting every label,
+  the all-sources remainder, notification text and the box-page reason parser.
+
+### Türkçe
+
+- **Haftalık pgBackRest expire artık yanlış şüphe değil, uyarı.** İzinli temizlik gününde tek tam
+  yedek tutan bir kaynak deponun neredeyse tamamını yenileyebilir. Toplu silme artık yalnız
+  silinen her yol bütünüyle kalkmış bir yedek etiketi içinde ya da WAL arşivinin en eski
+  ucundaysa, yeni bir tam yedek kalmışsa, en yeni etiket daha yenisi gelmeden kaybolmamışsa ve
+  değişmez dosya değişmemişse `prune_mass_delete` (uyarı) olur. Kanıtlanan bu silmeler bütün
+  kaynakların toplu silme hesabından çıkarılır.
+- Sınır sert kalır: kalıp dışındaki tek yol, kalan etiketin içinden tek dosya, arşivin ortasından
+  silme, hiç tam yedek kalmaması ya da aynı temizliğin izinli gün dışında yapılması şüphelidir ve
+  silmeyi durdurur. Borg ve restic nesnelerinin silinmesi yalnız dosya adlarından eksiksiz ve
+  sağlam bir budamayı kanıtlamadığından önceki temkinli toplu silme kuralı değişmedi.
+- Sınamalar: tek tam yedek olayının küçültülmüş hali, dört sınır örneğinin tamamı, bütün
+  etiketlerin silinmesi, bütün kaynaklar hesabında kalan silmeler, bildirim metni ve kutu
+  sayfasının neden ayrıştırıcısı.
+
 ## 1.2.1 — 2026-11-29
 
 ### English

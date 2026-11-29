@@ -584,7 +584,7 @@ const GEREKCE={
   pgb_delete_in_label:"%1 içinde bir pgBackRest yedeğinin içinden tek tek dosya silindi",pgb_delete_mid_archive:"%1 içinde arşivin ortasından WAL segmenti silindi",
   borg_segment_changed:"%1 içinde değişmemesi gereken borg segmentleri değişti",borg_delete_offday:"%1 içinde sıkıştırma günü dışında borg segmenti silindi",
   restic_object_changed:"%1 içinde restic nesneleri değişti",restic_delete_offday:"%1 içinde temizlik günü dışında restic nesnesi silindi",
-  restic_name_mismatch:"%1 içinde restic nesneleri içerik özetleriyle tutmuyor",mass_delete:"%1: dosyaların yüzde %2'si silindi",mass_change:"%1: dosyaların yüzde %2'si değişti",
+  restic_name_mismatch:"%1 içinde restic nesneleri içerik özetleriyle tutmuyor",mass_delete:"%1: dosyaların yüzde %2'si silindi",prune_mass_delete:"haftalık temizlik: %3 dosya (yüzde %2) silindi, pgBackRest'in olağan kalıbında",mass_change:"%1: dosyaların yüzde %2'si değişti",
   list_hash_lie:"sunucunun listesi değişmedi derken %1 dosya değişti",silent_change:"%1 dosya boyutu ve zamanı korunarak değişti",
   stale_source:"%1 %2 gecedir hiç değişmiyor",big_transfer:"aktarım bu haftanın gününün ortancasının %1 katı",label_old:"%1 içindeki en yeni pgBackRest yedeği %2 günlük"},
  en:{server_clean_no:"the server's own verification failed (clean=no)",server_fresh_no:"the server reports a stale source (fresh=no)",
@@ -592,11 +592,11 @@ const GEREKCE={
   pgb_delete_in_label:"single files were deleted inside a pgBackRest backup in %1",pgb_delete_mid_archive:"WAL segments were deleted from the middle of the archive in %1",
   borg_segment_changed:"borg segments in %1 that never change were changed",borg_delete_offday:"borg segments in %1 were deleted outside the compact day",
   restic_object_changed:"restic objects in %1 were changed",restic_delete_offday:"restic objects in %1 were deleted outside the prune day",
-  restic_name_mismatch:"restic objects in %1 do not match their content hash",mass_delete:"%1: %2 percent of the files were deleted",mass_change:"%1: %2 percent of the files were changed",
+  restic_name_mismatch:"restic objects in %1 do not match their content hash",mass_delete:"%1: %2 percent of the files were deleted",prune_mass_delete:"weekly cleanup: %3 files (%2 percent) were deleted, in pgBackRest's normal pattern",mass_change:"%1: %2 percent of the files were changed",
   list_hash_lie:"%1 files changed while the server's list said they did not",silent_change:"%1 files changed with size and time kept",
   stale_source:"%1 has not changed for %2 nights",big_transfer:"the transfer was %1 times the median of this weekday",label_old:"the newest pgBackRest backup in %1 is %2 days old"}
 }[DIL];
-function gerekce(kod){const [k,a,b]=kod.split("/"),s=GEREKCE[k];if(!s)return kod;const arg=x=>x==="ALL"?NM.tum:(x??"");return s.replace("%1",arg(a)).replace("%2",arg(b))}
+function gerekce(kod){const [k,a,b,c]=kod.split("/"),s=GEREKCE[k];if(!s)return kod;const arg=x=>x==="ALL"?NM.tum:(x??"");return s.replace("%1",arg(a)).replace("%2",arg(b)).replace("%3",arg(c))}
 const IKON={taze:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',onay:'<path d="M5 12.5l4.5 4.5L19 7"/>',bekle:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l2.5 1.5"/>',
  sabit:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',iyi:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',uyari:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'};
 const yerel=DIL==="tr"?"tr-TR":"en-GB";

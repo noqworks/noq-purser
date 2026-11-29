@@ -70,7 +70,7 @@ The full list is in [docs/threat-model.md](docs/threat-model.md).
 
 ## Status
 
-1.2.1, verified on our own box (updated in place from 1.1.1). New in 1.2: the restore drill command and "verified
+1.2.2. Weekly pgBackRest expiry is recognised without hiding deletion outside its exact cleanup form. New in 1.2: the restore drill command and "verified
 good", the drill reminder, card migration fixes, the generations timeline and clearing a suspicion from the page. The test suite runs without hardware (`tests/run.sh`): unit,
 end-to-end night with a real gate and a real btrfs, attack scenarios, compatibility with disks and
 SD cards written by the prototype; image tools (`tests/run.sh --image-tools`); the restore drill against real

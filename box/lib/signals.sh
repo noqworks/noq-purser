@@ -47,12 +47,13 @@ signals() {   # signals <prev list|/dev/null> <new list> <id> <bytes> <work dir>
   [ "$prev" = /dev/null ] && return 0
   list_diff "$prev" "$new" "$w"
 
-  mass_check "$w" ALL "$(count "$w/prev.ph")" "$w/deleted" "$w/changed"
+  : > "$w/prune.deleted"
   for kd in $KINDS; do
     type=$(kind_type "$kd"); dir=$(kind_dir "$kd"); days=$(kind_prune "$kd")
     q=$(printf '%s' "$dir" | sed 's/[.]/\\./g')
     under "$dir" "$w/changed" > "$w/k.changed"; under "$dir" "$w/deleted" > "$w/k.deleted"
     under "$dir" "$w/added" > "$w/k.added"
+    : > "$w/k.prune"
     case $type in
       pgbackrest) signals_pgbackrest "$q" "$dir" "$days" "$dow" "$w" "$new" "$id" ;;
       borg)
@@ -69,7 +70,8 @@ signals() {   # signals <prev list|/dev/null> <new list> <id> <bytes> <work dir>
           SUSPECT+=("restic_name_mismatch/$dir")
         fi ;;
     esac
-    mass_check "$w" "$dir" "$(under "$dir" "$w/prev.ph" | awk 'END { print NR }')" "$w/k.deleted" "$w/k.changed"
+    mass_check "$w" "$dir" "$(under "$dir" "$w/prev.ph" | awk 'END { print NR }')" "$w/k.deleted" "$w/k.changed" "$w/k.prune"
+    [ ! -s "$w/k.prune" ] || cat "$w/k.prune" >> "$w/prune.deleted"
     # stale source: nothing under it changed, appeared or disappeared
     local f=$ST_STALE_PREFIX$dir n=0
     if [ -s "$w/k.changed" ] || [ -s "$w/k.deleted" ] || [ -s "$w/k.added" ]; then echo 0 > "$f"
@@ -78,6 +80,9 @@ signals() {   # signals <prev list|/dev/null> <new list> <id> <bytes> <work dir>
       [ "$n" -ge "$STALE_NIGHTS" ] && WARN+=("stale_source/$dir/$n")
     fi
   done
+  LC_ALL=C sort -u -o "$w/prune.deleted" "$w/prune.deleted"
+  comm -23 "$w/deleted" "$w/prune.deleted" > "$w/mass.deleted"
+  mass_check "$w" ALL "$(count "$w/prev.ph")" "$w/mass.deleted" "$w/changed"
 
   # large transfer: compared with the median of the same weekday over the last 4 weeks
   local median
@@ -89,12 +94,16 @@ signals() {   # signals <prev list|/dev/null> <new list> <id> <bytes> <work dir>
   fi
 }
 
-mass_check() {   # mass_check <work> <scope> <files before> <deleted file> <changed file>
+mass_check() {   # mass_check <work> <scope> <files before> <deleted file> <changed file> [ordinary prune file]
   local before=$3 del ch
   [ "$before" -gt 0 ] || return 0
   del=$(count "$4"); ch=$(count "$5")
   if [ "$MASS_DELETE_PCT" -gt 0 ] && [ "$del" -ge "$MASS_MIN_FILES" ] && [ $(( del * 100 / before )) -ge "$MASS_DELETE_PCT" ]; then
-    SUSPECT+=("mass_delete/$2/$(( del * 100 / before ))")
+    if [ -n "${6:-}" ] && cmp -s "$4" "$6"; then
+      WARN+=("prune_mass_delete/$2/$(( del * 100 / before ))/$del")
+    else
+      SUSPECT+=("mass_delete/$2/$(( del * 100 / before ))")
+    fi
   fi
   if [ "$MASS_CHANGE_PCT" -gt 0 ] && [ "$ch" -ge "$MASS_MIN_FILES" ] && [ $(( ch * 100 / before )) -ge "$MASS_CHANGE_PCT" ]; then
     SUSPECT+=("mass_change/$2/$(( ch * 100 / before ))")
@@ -105,23 +114,45 @@ mass_check() {   # mass_check <work> <scope> <files before> <deleted file> <chan
 # Normal cleanup removes a whole label directory, or the oldest segments of the archive.
 signals_pgbackrest() {   # <dir regex> <dir> <prune days> <weekday> <work> <new list> <id>
   local q=$1 dir=$2 days=$3 dow=$4 w=$5 new=$6 id=$7 label smallest largest newest age
+  local label_re='[0-9]{8}-[0-9]{6}F(_[0-9]{8}-[0-9]{6}[DI])?' newest_prev newest_new prune_ok=1 stanza stream
   local immutable="^$q/(backup/[^/]+/[^/]+/|archive/[^/]+/[^/]+/[0-9A-F]{16}/)"
-  has "$immutable" "$w/k.changed" && SUSPECT+=("pgb_immutable_changed/$dir")
+  if has "$immutable" "$w/k.changed"; then SUSPECT+=("pgb_immutable_changed/$dir"); prune_ok=0; fi
   if has "$immutable" "$w/k.deleted"; then
-    if ! prune_allowed "$days" "$dow"; then SUSPECT+=("pgb_delete_offday/$dir")
+    if ! prune_allowed "$days" "$dow"; then SUSPECT+=("pgb_delete_offday/$dir"); prune_ok=0
     else
       awk '!/^# / { print substr($0, 67) }' "$new" > "$w/k.newpaths"
       # shellcheck disable=SC2013  # label paths contain no spaces (list alphabet)
       for label in $(grep -Eo "^$q/backup/[^/]+/[^/]+/" "$w/k.deleted" | sort -u); do
         if awk -v d="$label" 'index($0, d) == 1 { f = 1 } END { exit !f }' "$w/k.newpaths"; then
-          SUSPECT+=("pgb_delete_in_label/$dir"); break
+          SUSPECT+=("pgb_delete_in_label/$dir"); prune_ok=0; break
         fi
       done
-      smallest=$(grep -E "^$q/archive/[^/]+/[^/]+/[0-9A-F]{16}/[0-9A-F]{24}" "$w/k.newpaths" | awk -F/ '{ print $NF }' | sort | head -1 || true)
-      largest=$(grep -E "^$q/archive/[^/]+/[^/]+/[0-9A-F]{16}/[0-9A-F]{24}" "$w/k.deleted" | awk -F/ '{ print $NF }' | sort | tail -1 || true)
-      if [ -n "$smallest" ] && [ -n "$largest" ] && [[ $largest > $smallest ]]; then SUSPECT+=("pgb_delete_mid_archive/$dir"); fi
+      # shellcheck disable=SC2013  # archive stream paths contain no spaces (list alphabet)
+      for stream in $(grep -Eo "^$q/archive/[^/]+/[^/]+/" "$w/k.deleted" | sort -u); do
+        smallest=$(awk -v d="$stream" 'index($0, d) == 1 { print substr($0, length(d) + 1) }' "$w/k.newpaths" | sort | head -1)
+        largest=$(awk -v d="$stream" 'index($0, d) == 1 { print substr($0, length(d) + 1) }' "$w/k.deleted" | sort | tail -1)
+        if [ -n "$largest" ] && { [ -z "$smallest" ] || [[ $largest > "$smallest" ]]; }; then
+          SUSPECT+=("pgb_delete_mid_archive/$dir"); prune_ok=0; break
+        fi
+      done
     fi
   fi
+  [ -s "$w/k.deleted" ] || prune_ok=0
+  prune_allowed "$days" "$dow" || prune_ok=0
+  if grep -Evq "^$q/backup/[^/]+/$label_re/|^$q/archive/[^/]+/[^/]+/[0-9A-F]{16}/([0-9A-F]{24}|[0-9A-F]{8}[.]history)-[0-9a-f]{40}([.](gz|bz2|lz4|zst))?$" "$w/k.deleted"; then
+    prune_ok=0
+  fi
+  awk '!/^# / { print substr($0, 67) }' "$new" > "$w/k.newpaths"
+  # shellcheck disable=SC2013  # stanza names contain no spaces (list alphabet)
+  for stanza in $(awk -F/ -v d="$dir" '$1 == d && ($2 == "backup" || $2 == "archive") { print $3 }' "$w/k.deleted" | sort -u); do
+    if ! awk -v d="$dir/backup/$stanza/" 'index($0, d) == 1' "$w/k.newpaths" | grep -Eq "$label_re/"; then prune_ok=0; fi
+    newest_prev=$(cut -f1 "$w/prev.ph" | awk -v d="$dir/backup/$stanza/" 'index($0, d) == 1' \
+      | grep -Eo "$label_re/" | sed 's|/$||' | sort | tail -1 || true)
+    newest_new=$(awk -v d="$dir/backup/$stanza/" 'index($0, d) == 1' "$w/k.newpaths" \
+      | grep -Eo "$label_re/" | sed 's|/$||' | sort | tail -1 || true)
+    if [ -z "$newest_new" ] || { [ -n "$newest_prev" ] && [[ $newest_new < "$newest_prev" ]]; }; then prune_ok=0; fi
+  done
+  [ "$prune_ok" -eq 0 ] || cp "$w/k.deleted" "$w/k.prune"
   # newest backup label older than LABEL_MAX_DAYS (label = start time of the backup)
   newest=$(awk '!/^# / { print substr($0, 67) }' "$new" \
     | grep -Eo "^$q/backup/[^/]+/[0-9]{8}-[0-9]{6}F(_[0-9]{8}-[0-9]{6}[DI])?/" \

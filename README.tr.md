@@ -69,7 +69,7 @@ Tam liste: [docs/threat-model.tr.md](docs/threat-model.tr.md).
 
 ## Durum
 
-1.2.1, kendi kutumuzda doğrulandı (1.1.1'den yerinde güncellendi). 1.2 ile gelenler: tatbikat komutu ve "doğrulanmış
+1.2.2. Haftalık pgBackRest expire, kendi kesin temizlik kalıbının dışındaki silmeleri gizlemeden tanınır. 1.2 ile gelenler: tatbikat komutu ve "doğrulanmış
 iyi", tatbikat hatırlatması, kart taşıma düzeltmeleri, nesil zaman çizelgesi ve şüpheyi sayfadan kaldırma. Test takımı donanımsız çalışır
 (`tests/run.sh`): birim, gerçek kapı ve gerçek btrfs ile uçtan uca gece, saldırı senaryoları, ilk örneğin yazdığı
 disk ve kartlarla uyumluluk; imaj araçları (`tests/run.sh --image-tools`); gerçek PostgreSQL, pgBackRest, borg ve

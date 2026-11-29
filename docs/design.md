@@ -165,6 +165,15 @@ Rules per source type (`KINDS="type:dir[:prune days]"` in `purser.conf`):
   SHA-256 of their content (checked); deletion only on a prune day.
 - **dir**: no immutable pattern; mass rules and stale-source rule apply.
 
+On the pgBackRest prune day, a source-level mass deletion is a warning when the complete deleted
+set proves the normal weekly form: only whole backup-label trees and the oldest edge of the
+archive disappeared, a full backup still exists, the newest old label was kept or replaced by a
+newer one, and no immutable file changed. Those paths are subtracted from the all-sources mass
+count. A single path outside that closed form, a file removed from a label that remains, a gap in
+the archive, no full backup left, or the same deletion on another day keeps `mass_delete`
+suspect. Borg and restic get no such exception: file names alone do not prove that their prune
+left a usable repository.
+
 These signals catch a careless attacker. They are not the security claim: a capable attacker can
 avoid all of them. The answer to that is retention and restore drills.
 

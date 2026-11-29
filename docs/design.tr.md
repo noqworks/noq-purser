@@ -159,6 +159,15 @@ Kaynak türü kuralları (`purser.conf` içinde `KINDS="tür:dizin[:budama günl
   SHA-256'sıyla adlandırılır (denetlenir); silme yalnız budama gününde.
 - **dir**: değişmez kalıp yok; toplu kurallar ve bayat kaynak kuralı geçerli.
 
+pgBackRest temizlik gününde kaynak düzeyindeki toplu silme, silinen kümenin tamamı olağan haftalık
+biçimi kanıtlıyorsa uyarıdır: yalnız bütün yedek etiketi ağaçları ile arşivin en eski ucu kalkmış,
+bir tam yedek kalmış, önceki en yeni etiket korunmuş ya da daha yenisiyle değişmiş ve hiçbir
+değişmez dosya değişmemiş olmalıdır. Bu yollar bütün kaynakların toplu silme hesabından çıkarılır.
+Kapalı kalıbın dışındaki tek yol, kalan etiketin içinden silme, arşivde boşluk, hiç tam yedek
+kalmaması ya da aynı silmenin başka gün yapılması `mass_delete` işaretini şüpheli tutar. Borg ve
+restic'e bu istisna uygulanmaz: dosya adları, budamanın kullanılabilir bir depo bıraktığını tek
+başına kanıtlamaz.
+
 Bu sinyaller dikkatsiz saldırganı yakalar; güvenlik iddiası değildir. Yetkin saldırgan hepsinden
 kaçabilir. Onun karşılığı saklama takvimi ve geri yükleme tatbikatıdır.
 
