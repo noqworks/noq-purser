@@ -1,5 +1,30 @@
 # Changelog / Değişiklikler
 
+## Unreleased
+
+### English
+
+- **Longer night window: `MAX_MIN` 80 → 180 minutes.** On 30 November 2026 the box left a generation
+  half-pulled (`partial`): a new pgBackRest full backup on Sunday and a differential one on top of it
+  meant tens of gigabytes of new files, pulled and read back over the Orange Pi Zero 3's USB 2 in a window that
+  started at 05:15. The half-filled staging area is kept and resumes the next night, but in a full-backup
+  week it can fall behind every night. Existing boxes keep their own `purser.conf`; raise `MAX_MIN`
+  there (maintenance SSH) or leave it.
+- **Documentation: take daily pgBackRest backups as `incr`, not `diff`.** A differential backup grows
+  until the next full one; an incremental one carries only that day's change, which is what the box
+  pulls each night.
+
+### Türkçe
+
+- **Daha uzun gece penceresi: `MAX_MIN` 80 → 180 dakika.** 30 Kasım 2026'da kutu bir nesli yarım bıraktı
+  (`partial`): pazar günü alınan yeni pgBackRest tam yedeği ve üstüne fark yedeği onlarca GB yeni
+  dosya demekti; bunlar 05:15'te başlayan pencerede Orange Pi Zero 3'ün USB 2'si üzerinden çekilip geri
+  okunacaktı. Yarım hazırlık alanı saklanır ve ertesi gece kaldığı yerden sürer, ama tam yedek haftasında
+  her gece geride kalabilir. Kurulu kutular kendi `purser.conf`unu tutar; `MAX_MIN`'i orada (bakım SSH'si)
+  yükseltebilir ya da bırakabilirsiniz.
+- **Belge: günlük pgBackRest yedeğini `diff` değil `incr` alın.** Fark yedeği bir sonraki tam yedeğe kadar
+  büyür; artırımlı yedek yalnız o günün değişikliğini taşır ve kutu her gece onu çeker.
+
 ## 1.2.2 — 2026-11-29
 
 ### English

@@ -137,8 +137,11 @@ Disk hep takılıdır ve pencere dışında **kilitli** durur (LUKS kapalı, ba�
 Başarı: yeni bir nesil denetlendi, doğrulandı, yayımlandı ve disk yeniden kilitlendi. Yeniden
 işleme, bekleyen onay ya da yarım aktarım başarı değildir.
 
-Pencere tavanı `MAX_MIN` (80 dakika): sonrasında yeni iş başlamaz, yarım hazırlık alanı sonraki
-geceye kalır. `first-fill` (konsolda) tavansızdır.
+Pencere tavanı `MAX_MIN` (180 dakika): sonrasında yeni iş başlamaz, yarım hazırlık alanı sonraki
+geceye kalır. Orange Pi Zero 3'te yalnız USB 2 var (diske yaklaşık 35 MB/sn) ve her yeni dosya önce
+çekilir, sonra geri okunur; yeni tam yedek alınan haftada 80 dakika yetmedi.
+Sunucuda günlük pgBackRest yedeğini `diff` değil `incr` al: fark yedeği son tam yedekten bu yana
+her şeyi taşır ve her gün büyür, artırımlı yedek yalnız o günün değişikliğini. `first-fill` (konsolda) tavansızdır.
 
 ## Sinyaller
 

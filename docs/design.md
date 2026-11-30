@@ -143,8 +143,11 @@ window.
 Success means: a new generation was checked, verified, published and the disk was locked again.
 A re-run, a pending acknowledgement or a partial transfer is not success.
 
-The window ceiling is `MAX_MIN` (80 minutes): no new work after it, a half-filled staging area
-waits for the next night. `first-fill` (at the console) has no ceiling.
+The window ceiling is `MAX_MIN` (180 minutes): no new work after it, a half-filled staging area
+waits for the next night. The Orange Pi Zero 3 has only USB 2 (about 35 MB/s to the disk), and every new
+file is pulled and then read back; 80 minutes was too short in a week with a new full backup.
+On the server, take daily pgBackRest backups as `incr`, not `diff`: a differential backup holds
+everything since the last full one and grows every day, an incremental one only that day's change. `first-fill` (at the console) has no ceiling.
 
 ## Signals
 

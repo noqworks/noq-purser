@@ -19,7 +19,7 @@ load_config() {
   : "${SERVER:=}" "${SERVER_PORT:=22}" "${SERVER_USER:=purser}" "${LUKS_UUID:=}"
   : "${MNT:=/srv/purser}" "${STATE:=/var/lib/purser}"
   : "${SSH_DIR:=/etc/purser/ssh}" "${LUKS_KEY:=/etc/purser/sirlar/luks.key}" "${NOTIFY:=/etc/purser/sirlar/bildirim}"
-  : "${POLL_UNTIL:=08:30}" "${POLL_EVERY:=300}" "${MAX_MIN:=80}" "${LONG_DOW:=7}"
+  : "${POLL_UNTIL:=08:30}" "${POLL_EVERY:=300}" "${MAX_MIN:=180}" "${LONG_DOW:=7}"
   : "${KEEP_DAILY:=14}" "${KEEP_WEEKLY:=8}" "${KEEP_MONTHLY:=12}"
   : "${WARN_FACTOR:=3}" "${STALE_NIGHTS:=2}" "${LATE_H:=30}" "${KINDS:=}"
   # --- keys added in 1.0 ---

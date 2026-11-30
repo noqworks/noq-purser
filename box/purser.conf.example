@@ -15,7 +15,7 @@ KINDS=""
 NIGHT_AT="05:15"              # first question to the server
 POLL_UNTIL="08:30"            # stop asking
 POLL_EVERY="300"
-MAX_MIN="80"                  # window ceiling in minutes (remote setups: raise it)
+MAX_MIN="180"                 # window ceiling in minutes (USB 2 boards need it in a full-backup week)
 LONG_DOW="7"                  # weekly/monthly copies are cut from the first generation on/after this weekday
 # PRUNE_DOW="7"               # default prune day for borg/restic/pgbackrest deletions
 
